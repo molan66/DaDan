@@ -47,12 +47,14 @@ from core import licensing as _lic
 # 留着卡密分支会让界面告诉买家"粘卡密、几秒搞定"，而他手里根本没有卡密。
 
 # 未激活时展示的引导文案（HTML）。语气与 agreement_dialog 保持一致。
-_HELP_OFFLINE_HTML = """
+# v5.1.9: 配色从深色时代的 #c8c8d8/#a5b4fc/#fbbf24 改为 ULTRA 浅色令牌 ——
+# 弹窗底是雾白, 原浅灰字对比度约 1.4:1 几乎不可读。
+_HELP_OFFLINE_HTML = f"""
 <style>
-  p  { color: #c8c8d8; font-size: 12px; line-height: 1.65; margin: 3px 0; }
-  li { color: #c8c8d8; font-size: 12px; line-height: 1.65; margin: 2px 0 2px 2px; }
-  .hl   { color: #a5b4fc; }
-  .warn { color: #fbbf24; }
+  p  {{ color: {Glass.TEXT_SECONDARY}; font-size: 12px; line-height: 1.65; margin: 3px 0; }}
+  li {{ color: {Glass.TEXT_SECONDARY}; font-size: 12px; line-height: 1.65; margin: 2px 0 2px 2px; }}
+  .hl   {{ color: {Glass.PRIMARY}; }}
+  .warn {{ color: {Glass.WARNING}; }}
 </style>
 <p><span class="hl">怎么激活（需要卖家给你授权码）：</span></p>
 <ul>

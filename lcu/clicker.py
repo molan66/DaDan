@@ -315,15 +315,18 @@ def process_elevated(pid: Optional[int] = None) -> Optional[bool]:
             if need_close:
                 _kernel32.CloseHandle(hproc)
             return None
-        te = TOKEN_ELEVATION()
-        ret_len = wintypes.DWORD()
-        ok = _advapi32.GetTokenInformation(
-            htok, TokenElevation, ctypes.byref(te),
-            ctypes.sizeof(te), ctypes.byref(ret_len))
-        _kernel32.CloseHandle(htok)
-        if need_close:
-            _kernel32.CloseHandle(hproc)
-        return bool(te.TokenIsElevated) if ok else None
+        try:
+            te = TOKEN_ELEVATION()
+            ret_len = wintypes.DWORD()
+            ok = _advapi32.GetTokenInformation(
+                htok, TokenElevation, ctypes.byref(te),
+                ctypes.sizeof(te), ctypes.byref(ret_len))
+            return bool(te.TokenIsElevated) if ok else None
+        finally:
+            # v5.1.9: 句柄关闭收进 finally —— 任何异常都不能泄漏 htok/hproc。
+            _kernel32.CloseHandle(htok)
+            if need_close:
+                _kernel32.CloseHandle(hproc)
     except Exception:
         return None
 

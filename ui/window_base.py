@@ -240,8 +240,8 @@ class GlassEffectMixin:
         except Exception:
             return None
 
-    def _glass_apply_core(self):
-        """子类覆写: 真正调用 apply_liquid_glass 的地方。"""
+    def _glass_apply_core(self) -> bool:
+        """子类覆写: 真正调用 apply_liquid_glass, 返回是否成功。"""
         raise NotImplementedError
 
     def _apply_glass_effect(self):
@@ -250,6 +250,10 @@ class GlassEffectMixin:
         v4.4.0: 原实现每次 show 触发 3 次
         `SetWindowLongW + SetWindowPos(SWP_FRAMECHANGED) + 4×DwmSetWindowAttribute`;
         这里第 2/3 次命中缓存键后即刻返回, 观感完全一致。
+
+        v5.1.9: 只有 _glass_apply_core 真正成功才标"已应用"。原实现无条件置位,
+        一旦某次 DWM 调用失败(返回值 False 或异常), 同尺寸下所有后续调度都被
+        缓存短路, 玻璃效果静默失效且永不重试 —— 与"补丁写在跃迁分支=no-op"同型。
         """
         try:
             if not self.isVisible():
@@ -259,9 +263,10 @@ class GlassEffectMixin:
             key = self._glass_geometry_key()
             if self._glass_applied and key is not None and key == self._glass_last_key:
                 return
-            self._glass_apply_core()
-            self._glass_applied = True
-            self._glass_last_key = key
+            ok = self._glass_apply_core() is not False
+            if ok:
+                self._glass_applied = True
+                self._glass_last_key = key
         except Exception as e:
             print(f'[GlassEffect] {type(self).__name__} 失败: {e}')
 

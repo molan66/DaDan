@@ -277,7 +277,10 @@ class LogCapture:
             self._try_reopen()
             if self._fh is None:
                 return
-        line = msg + '\n'
+        # v5.1.28: 落盘行加 [pid] 前缀。此前多实例(提权换手 / 双开)并发 append
+        # 同一文件, 行交错后无法归因到哪个进程。前缀只加在落盘路径 —— _buffer 与
+        # GUI 回调仍拿原文, 界面显示不变。
+        line = f'[{os.getpid()}] {msg}\n'
         try:
             data = line.encode('utf-8')
         except Exception:
@@ -462,6 +465,10 @@ class LogCapture:
             self._orig = orig
             self._cb = callback
             self._line_buf = ''
+            # v5.1.9: 本 _Writer 是全局 sys.stdout/stderr, 探活/WS/图标池多线程
+            # 并发 print。_line_buf 的"读-改-写"非原子, 无锁会把多线程的行拼错、
+            # 截断或丢失 —— 影响所有故障取证, 必须串行化。
+            self._buf_lock = threading.Lock()
 
         def write(self, text):
             if self._orig:
@@ -469,19 +476,21 @@ class LogCapture:
                 self._orig.flush()
             if not text:
                 return
-            self._line_buf += text
-            # 有换行就把完整行交给 _write（多行逐行提交）
-            while '\n' in self._line_buf:
-                line, self._line_buf = self._line_buf.split('\n', 1)
-                self._cb(line)
+            with self._buf_lock:
+                self._line_buf += text
+                # 有换行就把完整行交给 _write（多行逐行提交）
+                while '\n' in self._line_buf:
+                    line, self._line_buf = self._line_buf.split('\n', 1)
+                    self._cb(line)
 
         def flush(self):
             if self._orig:
                 self._orig.flush()
             # 无换行残留（如 print(..., end='')）在 flush 时提交
-            if self._line_buf:
-                self._cb(self._line_buf)
-                self._line_buf = ''
+            with self._buf_lock:
+                if self._line_buf:
+                    self._cb(self._line_buf)
+                    self._line_buf = ''
 
         def isatty(self):
             # v4.4.2(P2-10): 有意保留(协议方法) —— _Writer 替换 sys.stdout/stderr

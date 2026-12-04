@@ -178,6 +178,7 @@ def collect_components(refresh=False):
                 return list(_CACHE['components'])
 
         vals = ['', '', '', '']
+        parsed_ok = False
         if os.name == 'nt':
             txt = None
             try:
@@ -198,10 +199,14 @@ def collect_components(refresh=False):
                         for i in range(4):
                             if i < len(parts):
                                 vals[i] = parts[i].strip()
+                        parsed_ok = True
                         break
         comps = [_norm_component(v) for v in vals]
-        with _CACHE_LOCK:
-            _CACHE['components'] = comps
+        # v5.1.9: 只有真正解析到 PowerShell 输出才缓存 —— 采集超时/被杀软拦/被禁用
+        # 时不要把全空组件写进缓存, 否则本会话内授权会误判且无法自愈。
+        if parsed_ok:
+            with _CACHE_LOCK:
+                _CACHE['components'] = comps
         return list(comps)
 
 

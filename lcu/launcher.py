@@ -347,15 +347,20 @@ def quit_client(connector=None) -> Tuple[bool, str]:
                 base = connector.base_url
                 auth = connector.auth
                 if base and auth and auth[1]:
-                    graceful_tried = True
                     s = requests_session_for_quit()
-                    s.post(f'{base}/process-control/v1/process/quit',
-                           auth=auth, timeout=(2.0, 3.0), verify=False)
-                    # 给客户端足够时间自己退(实测可能要 6s 以上)
-                    for _ in range(16):
-                        time.sleep(0.5)
-                        if not _any_lol_client_running():
-                            return True, 'LOL 已退出（客户端正常关闭）'
+                    r = s.post(f'{base}/process-control/v1/process/quit',
+                               auth=auth, timeout=(2.0, 3.0), verify=False)
+                    # v5.1.9: 只有退出接口确实应答成功才等那 8 秒 —— 401/404/连接被拒
+                    # 时优雅退出根本没发出, 白等 8s 只会拖慢"全部停止"再走强杀兜底。
+                    if r.status_code < 400:
+                        graceful_tried = True
+                        # 给客户端足够时间自己退(实测可能要 6s 以上)
+                        for _ in range(16):
+                            time.sleep(0.5)
+                            if not _any_lol_client_running():
+                                return True, 'LOL 已退出（客户端正常关闭）'
+                    else:
+                        print(f'[退出] LCU 退出接口返回 {r.status_code}, 跳过等待直接强杀兜底')
         except Exception:
             pass
 
@@ -399,12 +404,14 @@ def _any_lol_client_running() -> bool:
         # 必须校验路径属于 LOL 安装目录。
         if n in ('leagueclientux.exe', 'leagueclient.exe'):
             return True
-        exe = ''
         try:
             exe = (proc.exe() or '').lower()
         except Exception:
-            exe = ''
-        if not exe or any(h in exe for h in _LOL_PATH_HINTS):
+            # v5.1.9: 拿不到路径的通用名进程不能证明是 LOL —— 在"是否还在跑"的
+            # 判定场景从严(不能证明就不算), 与 _taskkill_lol 的"要动手时保守"
+            # 正好相反。原实现在这里恒 True, 会让"优雅退出已成功"永远判为失败。
+            continue
+        if any(h in exe for h in _LOL_PATH_HINTS):
             return True
     return False
 

@@ -4,6 +4,8 @@
 - mini_log 5 行
 - 窗口 300×420（悬浮控制窗固定尺寸）
 
+注：队友战力（海斗战力）已改为独立浮层 ui/team_float.py，不再嵌在本小窗。
+
 特性：
 - Windows 系统级 Acrylic 背景（DWM 降级自动回退）
 - 统一 ULTRA 设计令牌与圆角
@@ -21,8 +23,7 @@ from PyQt5.QtGui import QColor, QIcon, QPainter, QPainterPath
 
 from .styles import Glass
 from .icons import AnimatedToggle, make_title_buttons, icon_pixmap
-from .animated_widgets import (_draw_glow_border, _draw_top_highlight,
-                               paint_window_backdrop, PulseGlow, HoverRow,
+from .animated_widgets import (paint_window_backdrop, PulseGlow, HoverRow,
                                StatusDot)
 # v4.4.0 修复(P1-15/P1-21/P2): 多屏安全定位 + 玻璃效果去重 + 拖拽 (0,0) 判定
 from . import screen_utils
@@ -38,6 +39,12 @@ MINI_LOG_HEIGHT = MINI_LOG_ROWS * MINI_LOG_LINE_H + MINI_LOG_PAD
 MINI_LOG_MAX_CHARS = 36     # 超出则截断加省略号
 MINI_LOG_KEEP_CHARS = 33    # 截断后保留尾部字符数(36 = len('...') + 33)
 MINI_LOG_ELLIPSIS = '...'
+
+# 窗口固定高度（v12 定下的备选宫格最小可容高度）。
+# v5.3: 队友战力不再内嵌进小窗（独立浮层 ui/team_float.py 负责），
+# 小窗高度恒为 420，不再随队友面板加高。
+OVERLAY_BASE_H = 420
+
 # v4.4.0 修复(P2): 原来用中文字符串 `'等待' in clean or '启动' in clean` 做分支,
 # 文案一改逻辑就悄悄失效(且没人会想到去改这里)。抽成具名状态词表。
 DOTS_TRIGGER_WORDS = ('等待', '启动')
@@ -423,8 +430,15 @@ class ChampionIcon(QPushButton):
         # 每次解码 + 平滑缩放; 而且 46 是逻辑像素, 125%/150% 缩放下被 Qt 放大成
         # 模糊位图。改走 DPR 感知 + LRU 缓存的工厂(同一份英雄图标字节重复到达
         # 时直接命中缓存)。
-        self.setIcon(QIcon(icon_pixmap(data, CHAMP_ICON_PX, widget=self)))
-        self.setIconSize(QSize(CHAMP_ICON_PX, CHAMP_ICON_PX))
+        pm = icon_pixmap(data, CHAMP_ICON_PX, widget=self)
+        if pm is None:
+            return
+        self.setIcon(QIcon(pm))
+        # v5.1.9: 图标是异步后到的, 回填时必须按当前高亮状态重算尺寸 —— 否则
+        # 刚给"选中/偏好/预输入"留出的 40px 边框间隙被 46px 图标盖住, 只剩上下边。
+        highlight = self._is_preinput or self._is_selected or self._is_preferred
+        self.setIconSize(QSize(40 if highlight else CHAMP_ICON_PX,
+                               40 if highlight else CHAMP_ICON_PX))
 
 
 class OverlayWindow(DragMixin, GlassEffectMixin, QWidget):
@@ -506,8 +520,9 @@ class OverlayWindow(DragMixin, GlassEffectMixin, QWidget):
         # 设 WA_ShowWithoutActivating: show() 不再激活窗口, 但鼠标仍可正常点按。
         self.setAttribute(Qt.WA_ShowWithoutActivating, True)
         self.setStyleSheet('background:transparent;')
-        # v12:恢复 v10 的 300×420（容下备选宫格）
-        self.setFixedSize(300, 420)
+        # v12:恢复 v10 的 300×420（容下备选宫格）。
+        # v5.3: 队友战力改为独立浮层，小窗高度恒为 420，不再随队友面板加高。
+        self.setFixedSize(300, OVERLAY_BASE_H)
 
         # v4.4.0 修复(P1-15): 原来 `QApplication.primaryScreen().geometry()` 拿的是
         # **设备像素**的整屏矩形, 而 move() 吃的是**逻辑像素**, 二者在 125%/150%
@@ -583,16 +598,18 @@ class OverlayWindow(DragMixin, GlassEffectMixin, QWidget):
     # `super()._apply_glass_effect()` —— 基类已提供完全相同的调度(可见性+
     # 几何去重), 覆写没有任何附加行为, 属纯噪音。
 
-    def _glass_apply_core(self):
+    def _glass_apply_core(self) -> bool:
         """真正应用系统 Acrylic 模糊 + 系统圆角（无阴影）"""
         try:
             self._hide_from_taskbar()
             from .glass_effect import apply_liquid_glass
             # 小窗默认隐藏：只在真正显示时应用玻璃效果，避免被强制显示
             if self.isVisible():
-                apply_liquid_glass(self, enable_shadow=False)
+                return bool(apply_liquid_glass(self, enable_shadow=False))
+            return False
         except Exception as e:
             print(f'[GlassEffect] 小窗失败: {type(e).__name__}: {e}')
+            return False
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -1023,23 +1040,30 @@ class OverlayWindow(DragMixin, GlassEffectMixin, QWidget):
 
     @ui_slot
     def _do_show_animated(self):
+        # v5.1.9: 已可见且已完全不透明时短路 —— 重复 safe_show 不该把 opacity
+        # 打回 0 再升到 1(整窗闪烁 + Acrylic 被暂时禁用)。仅置顶即可。
+        if self.isVisible() and self.windowOpacity() > 0.98:
+            self.raise_()
+            return
         self.show()
         self.raise_()
         # v4.4.2(P2-4): 去掉 activateWindow() —— 配合 WA_ShowWithoutActivating,
         # 挂机悬浮层显示时不再抢游戏/客户端焦点。show() 已足够置顶显示。
         self._ensure_animations()
+        self._hide_anim.stop()          # v5.1.9: 打断在途淡出, 否则它 finished 会 hide()
         a = self._show_anim
         a.stop()
-        a.setStartValue(0.0)
+        a.setStartValue(self.windowOpacity() if self.isVisible() else 0.0)
         a.setEndValue(1.0)
         a.start()
 
     @ui_slot
     def _do_hide_animated(self):
         self._ensure_animations()
+        self._show_anim.stop()          # v5.1.9: 打断在途淡入, 避免显示/隐藏互相踩
         a = self._hide_anim
         a.stop()
-        a.setStartValue(1.0)
+        a.setStartValue(self.windowOpacity())
         a.setEndValue(0.0)
         a.start()
 
@@ -1068,6 +1092,8 @@ class OverlayWindow(DragMixin, GlassEffectMixin, QWidget):
         if settings is not None:
             self._settings = settings.copy()
         else:
+            # v5.1.9: 传 None 表示"无设置", 必须真正重置成员, 不能只改局部变量。
+            self._settings = {}
             settings = {}
         # v4.9.14: 关掉「预输入选英雄」开关时, 本地蓝光同帧收起。
         # core 的 update_settings 也会清权威标记并随 _on_bench 回推, 这里是

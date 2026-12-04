@@ -1233,9 +1233,11 @@ class RecentDetailDialog(DragMixin, GlassEffectMixin, QWidget):
         try:
             from .glass_effect import apply_liquid_glass
             if self.isVisible():
-                apply_liquid_glass(self, enable_shadow=False)
+                return bool(apply_liquid_glass(self, enable_shadow=False))
+            return False
         except Exception as e:
             print(f'[GlassEffect] 详情弹窗失败: {e}')
+            return False
 
     def showEvent(self, event):
         super().showEvent(event)

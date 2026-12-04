@@ -15,7 +15,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout,
 )
 from PyQt5.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, pyqtProperty, QPointF
-from PyQt5.QtGui import QColor, QPainter, QPainterPath, QLinearGradient, QRadialGradient
+from PyQt5.QtGui import QColor, QPainter, QPainterPath
 
 # v4.6.11: 用主题令牌替代硬编码的 '#6366f1' —— 该值与 Glass.PRIMARY 同色,
 # 各写一份会让"改主色"漏掉这里(PulseGlow 的默认值)。

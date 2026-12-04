@@ -195,13 +195,14 @@ class LCUConnector:
         "LOL 重启后端口变化"场景下,大蛋小助手拿着过期参数反复 WS 失败。
         """
         try:
-            r = _shared_session.get(
-                f'{self.base_url}/lol-summoner/v1/current-summoner',
-                auth=self.auth, timeout=TIMEOUT_PROBE,
-            )
-            # v4.4.2(P2-8): 原只认 200 —— LCU 启动期/网关未就绪返回 5xx, 或重定向
-            # 类 3xx 都判缓存失效并 reset() 触发全盘重扫。接受 2xx/3xx 更稳。
-            return 200 <= r.status_code < 400
+            # v5.1.9: 用 with 消费并关闭响应 —— 探活是热路径, 不读不关会让
+            # 连接无法归还连接池复用, 每次探活都新建 TCP+TLS, 且依赖 GC 收尾。
+            with _shared_session.get(
+                    f'{self.base_url}/lol-summoner/v1/current-summoner',
+                    auth=self.auth, timeout=TIMEOUT_PROBE) as r:
+                # v4.4.2(P2-8): 原只认 200 —— LCU 启动期/网关未就绪返回 5xx, 或重定向
+                # 类 3xx 都判缓存失效并 reset() 触发全盘重扫。接受 2xx/3xx 更稳。
+                return 200 <= r.status_code < 400
         except Exception:
             return False
 

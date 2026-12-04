@@ -30,6 +30,8 @@ from PyQt5.QtGui import QIcon, QPixmap, QFont, QPainter, QColor, QBrush, QPainte
 from lcu.connector import LCUConnector
 from lcu.api import LCUAPI
 from lcu.websocket_listener import WebSocketListener
+from lcu.sgp import SgpClient
+from core import strength_score as _strength
 # v4.4.5: 启动 LOL(跳过 WeGame 主面板, 直启独立登录器)
 from lcu import launcher as _lol_launcher
 # v4.8.0: lcu.recorder(全局鼠标钩子录制器)已随录制回放功能整体删除。
@@ -38,6 +40,7 @@ from lcu import launcher as _lol_launcher
 from lcu.parsing import is_real_champion, champion_display_name
 from ui.main_window import MainWindow
 from ui.overlay_window import OverlayWindow
+from ui.team_float import TeamFloatWindow
 from core.script_core import ScriptCore
 from core.logger import log_capture, redact_sensitive, LOG_MAX_BYTES
 from core.icon_cache import IconCache, prewarm_all
@@ -48,6 +51,149 @@ from ui.window_base import ui_slot
 from ui.styles import Glass as _Glass
 from ui.icons import (icon_tray_show, icon_tray_play, icon_tray_stop,
                       icon_tray_quit)
+
+
+# ==================== v5.1.28: 单实例闸门 ====================
+# 目标行为: 双击已运行的程序 = 唤醒已有主窗口, 而不是再开一个实例。
+# 实现分两半, 缺一不可:
+#   1) 命名互斥量 CreateMutexW: 内核保证只有一个进程能"新创建"成功,
+#      其余进程拿到的 last_error 是 ERROR_ALREADY_EXISTS(183) → 走唤醒路径。
+#   2) 唤醒已有窗口: 主窗口创建后打 SetPropW 标记, 第二实例用 EnumWindows
+#      找到带标记的 HWND, ShowWindow(SW_RESTORE) + SetForegroundWindow。
+# 为什么不实现 WM_COPYDATA 参数转发:
+#   普通双击不带参数; 程序内部带 --stop-all 的路径只有提权换手, 而换手实例
+#   带 --handoff 直接豁免本闸门。第二实例带其余参数时只唤醒、不执行参数,
+#   并打一行日志说明 —— 这是"少做不添乱", 将来真要转发再加 WM_COPYDATA。
+_SINGLE_MUTEX_NAME = 'Local\\DadanHelper.SingleInstance.v1'
+_MAIN_WINDOW_PROP = 'DadanHelper.MainWindow'
+_HANDOFF_FLAG = '--handoff'
+_ALLOW_MULTI_FLAG = '--allow-multi'
+
+# 主进程持有的互斥句柄, 保活到进程退出(内核会在进程结束时自动释放)。
+# 提权换手场景: 新实例启动时 CreateMutexW 返回 already-exists 的句柄仍指向
+# 旧实例创建的同一互斥对象; 旧实例退出后该对象因新实例持句柄而不消失,
+# 新实例自然成为唯一实例 —— 无需轮询重抢, 也不会有双开窗口期。
+_single_mutex_handle = None
+
+
+def _has_flag(flag: str) -> bool:
+    return flag in sys.argv
+
+
+def _acquire_single_instance():
+    """尝试成为唯一实例。
+
+    返回 (handle, is_primary):
+      is_primary=True  → 本进程是新实例(或 --handoff/--allow-multi 放行), 继续启动;
+      is_primary=False → 已有实例在跑, 本进程应唤醒它后退出。
+    拿不到句柄时保守放行(不因互斥创建失败而挡住用户)。
+    """
+    global _single_mutex_handle
+    kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+    kernel32.CreateMutexW.restype = ctypes.c_void_p
+    h = kernel32.CreateMutexW(None, False, _SINGLE_MUTEX_NAME)
+    if not h:
+        return (None, True)
+    existed = (ctypes.get_last_error() == 183)  # ERROR_ALREADY_EXISTS
+    _single_mutex_handle = h
+    return (h, not existed)
+
+
+def _mark_main_window(hwnd) -> None:
+    """给主窗口打 SetPropW 标记, 供第二实例定位。"""
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32.SetPropW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_void_p]
+    user32.SetPropW.restype = ctypes.c_bool
+    user32.SetPropW(int(hwnd), _MAIN_WINDOW_PROP, ctypes.c_void_p(1))
+
+
+def _find_main_window_hwnd():
+    """遍历顶层窗口, 找带主窗口标记的那个 HWND; 找不到返回 None。"""
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32.GetPropW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p]
+    user32.GetPropW.restype = ctypes.c_void_p
+    user32.IsWindowVisible.argtypes = [ctypes.c_void_p]
+    user32.IsWindowVisible.restype = ctypes.c_bool
+    WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+    found = []
+
+    def _cb(hwnd, _lparam):
+        if user32.GetPropW(hwnd, _MAIN_WINDOW_PROP):
+            found.append(hwnd)
+            return False
+        return True
+
+    user32.EnumWindows(WNDENUMPROC(_cb), None)
+    return found[0] if found else None
+
+
+def _activate_main_window(hwnd) -> None:
+    """把已有主窗口恢复并顶到前台; 前台锁导致 SetForegroundWindow 失败时
+    用 AttachThreadInput 的经典做法再试一次。"""
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    user32.ShowWindow.restype = ctypes.c_bool
+    user32.BringWindowToTop.argtypes = [ctypes.c_void_p]
+    user32.BringWindowToTop.restype = ctypes.c_bool
+    user32.SetForegroundWindow.argtypes = [ctypes.c_void_p]
+    user32.SetForegroundWindow.restype = ctypes.c_bool
+    user32.GetForegroundWindow.argtypes = []
+    user32.GetForegroundWindow.restype = ctypes.c_void_p
+    user32.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    user32.GetWindowThreadProcessId.restype = ctypes.c_uint
+    user32.AttachThreadInput.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.c_bool]
+    user32.AttachThreadInput.restype = ctypes.c_bool
+
+    SW_RESTORE = 9
+    user32.ShowWindow(hwnd, SW_RESTORE)
+    user32.BringWindowToTop(hwnd)
+    if user32.SetForegroundWindow(hwnd):
+        return
+    fg = user32.GetForegroundWindow()
+    cur_tid = user32.GetWindowThreadProcessId(fg, None)
+    tgt_tid = user32.GetWindowThreadProcessId(hwnd, None)
+    if not cur_tid or not tgt_tid:
+        return
+    user32.AttachThreadInput(cur_tid, tgt_tid, True)
+    user32.SetForegroundWindow(hwnd)
+    user32.AttachThreadInput(cur_tid, tgt_tid, False)
+
+
+def _append_secondary_log(msg: str) -> None:
+    """第二实例退出前, 把原因直接追加进 app.log。
+
+    不能走 LogCapture —— 日志捕获要等 QApplication 起来后才接管, 而第二实例
+    在 QApplication 之前就退出了。这里手动 append 单行, 失败静默。
+    多进程并发 append 短行, 本地 NTFS 上顺序写不会交错成半行; 真遇到跨进程
+    竞争也只是行序问题, 不影响可用性。
+    """
+    try:
+        if getattr(sys, 'frozen', False):
+            base = os.path.dirname(sys.executable)
+        else:
+            base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        d = os.path.join(base, 'data', 'logs')
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, 'app.log'), 'a', encoding='utf-8') as f:
+            f.write(f'[{os.getpid()}] {msg}\n')
+            f.flush()
+    except Exception:
+        pass
+
+
+def _handle_secondary_instance() -> bool:
+    """第二实例的收尾路径: 唤醒已有主窗口并打印结果。返回 True=应退出。"""
+    extra = ' '.join(sys.argv[1:])
+    hwnd = _find_main_window_hwnd()
+    if hwnd:
+        _activate_main_window(hwnd)
+        msg = '[单实例] 已有实例在运行, 已唤醒其主窗口' + (f', 忽略参数: {extra}' if extra else '')
+    else:
+        msg = '[单实例] 已有实例在运行, 但找不到主窗口(可能正在启动), 本实例直接退出' + (f', 忽略参数: {extra}' if extra else '')
+    print(msg)
+    _append_secondary_log(msg)
+    return True
 
 
 # ==================== v4.4.0(P1-25): 解析辅助函数去重 ====================
@@ -141,6 +287,25 @@ _ELEVATE_REASON = {
 # 探活定时器"的毫秒退避序列, 所以留在本文件, 不跨模块混用。
 _RECONNECT_BACKOFF_MS = (5000, 10000, 20000, 30000)
 _RECONNECT_FIRST_MS = _RECONNECT_BACKOFF_MS[0]
+
+# v5.1.9: 阶段文案/小窗状态两表提为模块级 —— _on_phase 由 poll/WS 后台线程
+# 高频调用, 原实现每拍都重建两个常量字典。
+_PHASE_CN = {'None': '等待中', 'Lobby': '房间中', 'Matchmaking': '匹配中',
+             'ReadyCheck': '确认对局', 'ChampSelect': '英雄选择',
+             'InProgress': '游戏中', 'EndOfGame': '对局结束',
+             'WaitingForStats': '等待统计', 'PreEndOfGame': '即将结束'}
+_PHASE_INFO = {
+    'None': ('', '等待连接', ''),
+    'Lobby': ('', '等待匹配', ''),
+    'Matchmaking': ('🔄', '匹配中', ''),
+    'ReadyCheck': ('', '已找到对局', '等待玩家确认'),
+    'ChampSelect': ('', '英雄选择', '选择英雄中'),
+    'InProgress': ('', '游戏中', ''),
+    'EndOfGame': ('', '对局结束', ''),
+    'WaitingForStats': ('', '等待统计', ''),
+    'PreEndOfGame': ('', '即将结束', ''),
+}
+_LIVE_CN = {'等待玩家确认': '等待确认', '选择英雄中': '选择中'}
 
 
 class _ConnProbeWorker(QObject):
@@ -701,6 +866,15 @@ class _ProbeQThread(QThread):
         self.exec()
 
 
+class _TeamPowerSkip(Exception):
+    """队友战力 worker 的内部控制流：本次"跳过，且不要清屏"或"跳过并清屏"。
+
+    为什么用异常而不是 return：worker 末尾有一步 `emit(rows, hint)`，
+    用 return 跳过计算会继续走到 emit 并把空 rows 推给小窗 → 面板被清空。
+    用这个哨兵把"跳过"与"算出空结果"两种语义分开（见 _team_power_worker）。
+    """
+
+
 class AppController(QObject):
     # S1:跨线程 UI 连接状态更新统一经该信号排回主线程。
     # 后台线程(轮询/连接线程)emit → Qt 按 receiver 线程亲和自动 QueuedConnection
@@ -784,6 +958,12 @@ class AppController(QObject):
     # payload: {'cleaned': bool, 'removed': int, 'freed': int, 'notes': list, 'items': dict}
     _clean_done_sig = pyqtSignal(object)
 
+    # v5.2: 队友战力（选人阶段）计算结果 → 主线程渲染独立浮层。
+    # 后台线程拉 5 人的 SGP 战绩并算分, 结果必须是 object(list[dict]) 排回主线程;
+    # 直接在后台线程碰 QLabel 会违反 Qt 线程模型(本项目已多次踩过)。
+    # 第二参数是提示文本(如「本模式近20场」)，第三参数是去重键（供聊天发送去重用）。
+    _team_power_sig = pyqtSignal(object, str, str)
+
     def __init__(self):
         super().__init__()
         self._schedule_hide_sig.connect(self._schedule_hide_impl)
@@ -797,6 +977,8 @@ class AppController(QObject):
         self._start_done_sig.connect(self._on_start_done)
         self._action_done_sig.connect(self._on_action_done)  # v4.4.2(P1-4)
         self._clean_done_sig.connect(self._on_clean_cache_done)  # v4.4.x(P1)
+        # v5.2: 队友战力 后台算完 → 主线程渲染
+        self._team_power_sig.connect(self._on_team_power_ready)
         # v4.4.5: 启动 LOL 完成 → 主线程收尾(提示/回填日志)
         self._lol_launch_done_sig.connect(self._on_lol_launch_done)
         # v4.8.0: 录制前准备登录器的信号连接已删除(录制回放功能整体移除)。
@@ -808,6 +990,7 @@ class AppController(QObject):
         self._app = None
         self._main = None
         self._overlay = None
+        self._team_float = None
         self._tray = None
         # v4.4.2(P1-18): 无托盘环境(精简系统/远程会话/Explorer 未运行)下
         # _setup_tray 提前 return, 不会走到 `self._tray_toggle = menu.addAction(...)`,
@@ -829,6 +1012,20 @@ class AppController(QObject):
         self._api = LCUAPI(self._conn)
         self._ws = WebSocketListener(self._conn)
         self._core = ScriptCore(self._api, self._ws)
+        # v5.2: 队友战力的 SGP 数据源。持 token / 区服缓存, 无 UI 依赖。
+        # v5.2.1: 传入 ws —— 照上游 sona 的做法, 订阅 LCU 的 token 推送做保活
+        # （LCU 会在 accessToken 即将过期时主动推新 token，
+        #   比自己算过期时间可靠，也比"等 401 再补救"早一拍）。
+        self._sgp = SgpClient(self._api, ws=self._ws)
+        # 队友战力状态:
+        #   _team_power_inflight  本局是否已有一轮查询在跑(防同一局重复拉 5 人战绩)
+        #   _team_power_sig_key   已算过的"选人局"标识(queueId+5人puuid), 变了才重算
+        #   _team_power_lock      inflight 的 check-then-set 跨线程锁(见 _maybe_refresh_team_power)
+        self._team_power_inflight = False
+        self._team_power_sig_key = ''
+        self._team_power_lock = threading.Lock()
+        # v5.3: 聊天发送去重（同一批队友只发一次）。与 sig_key 同锁。
+        self._team_chat_sent_key = ''
 
         self._icon_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix='icon')  # 8线程并发下载图标
         self._champ_data: dict = {}
@@ -1103,6 +1300,17 @@ class AppController(QObject):
         log_capture.start()
         self._mini_log_timer.start()
 
+        # v5.2.2: 在日志接管之后确认一次 SGP token 订阅状态。
+        # 为什么要补这条：SgpClient 在 __init__ 里构造（早于 log_capture.start），
+        # 它自己那句 print 进不了 app.log —— 于是"订阅成功还是失败"在日志里
+        # 完全看不出来，出问题时无从判断。这里补一条真正落盘的确认。
+        try:
+            _sub = '已订阅（换号/重登能兜住）' if self._sgp.is_token_subscribed \
+                else '未订阅（仅靠主动刷新 + 401 重取）'
+            print('[SGP] token 订阅状态: %s' % _sub)
+        except Exception as e:
+            print(f'[SGP] 订阅状态检查失败: {type(e).__name__}: {e}')
+
         self._setup_tray()
         self._setup_callbacks()
 
@@ -1129,7 +1337,7 @@ class AppController(QObject):
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
         self._tray = QSystemTrayIcon(self._main)
-        self._tray.setToolTip('大蛋小助手')
+        self._tray.setToolTip(f'大蛋小助手 v{APP_VERSION}')
         self._tray.setIcon(getattr(self, '_app_icon', None) or self._make_icon())
 
         menu = QMenu()
@@ -1217,7 +1425,12 @@ class AppController(QObject):
         首次刷新失败后 flag 恒 True,连接恢复时永远不再重试(仅靠缓存直到重启)。
         """
         try:
-            if not self._conn.find_client():
+            # v5.1.9: 已连接时跳过重发现 —— find_client 的全盘扫描是慢路径,
+            # 且可能和 _try_connect_worker 并发各跑一遍发现链路。
+            if self._conn.is_connected and not self._conn.probe_alive():
+                self._champ_refresh_started = False
+                return
+            if not self._conn.is_connected and not self._conn.find_client():
                 self._champ_refresh_started = False
                 return
             champs = self._api.get_champion_data()
@@ -1307,8 +1520,26 @@ class AppController(QObject):
                 # 兼容旧格式（champion_data）和新格式（d）
                 champ_raw = data.get('d') or data.get('champion_data', {})
                 roles_raw = data.get('r') or data.get('champion_roles', {})
-                self._champ_data = {int(k): v for k, v in champ_raw.items() if 0 < int(k) <= 1000}
-                self._champ_roles = {int(k): v for k, v in roles_raw.items() if 0 < int(k) <= 1000}
+                # v5.1.9: 逐 key 安全转换 —— 一个坏 key 只跳过该 key, 原推导式
+                # `int(k)` 一旦抛异常会作废整份缓存(全部英雄丢失)。
+                champ_out = {}
+                for k, v in champ_raw.items():
+                    try:
+                        kid = int(k)
+                    except (TypeError, ValueError):
+                        continue
+                    if 0 < kid <= 1000:
+                        champ_out[kid] = v
+                roles_out = {}
+                for k, v in roles_raw.items():
+                    try:
+                        kid = int(k)
+                    except (TypeError, ValueError):
+                        continue
+                    if 0 < kid <= 1000:
+                        roles_out[kid] = v
+                self._champ_data = champ_out
+                self._champ_roles = roles_out
                 print(f'[App] 缓存加载 {len(self._champ_data)} 个英雄 <- {p}')
                 return
             except Exception as e:
@@ -1325,25 +1556,12 @@ class AppController(QObject):
             if phase == getattr(self, '_last_phase', None):
                 return
             self._last_phase = phase
-            _phase_cn = {'None': '等待中', 'Lobby': '房间中', 'Matchmaking': '匹配中', 'ReadyCheck': '确认对局', 'ChampSelect': '英雄选择', 'InProgress': '游戏中', 'EndOfGame': '对局结束', 'WaitingForStats': '等待统计', 'PreEndOfGame': '即将结束'}
-            print(f'[App] 阶段变化: {_phase_cn.get(phase, phase)}')
+            print(f'[App] 阶段变化: {_PHASE_CN.get(phase, phase)}')
             if self._main:
                 self._main.update_phase(phase)
             if self._overlay:
-                phase_info = {
-                    'None': ('', '等待连接', ''),
-                    'Lobby': ('', '等待匹配', ''),
-                    'Matchmaking': ('🔄', '匹配中', ''),
-                    'ReadyCheck': ('', '已找到对局', '等待玩家确认'),
-                    'ChampSelect': ('', '英雄选择', '选择英雄中'),
-                    'InProgress': ('', '游戏中', ''),
-                    'EndOfGame': ('', '对局结束', ''),
-                    'WaitingForStats': ('', '等待统计', ''),
-                    'PreEndOfGame': ('', '即将结束', ''),
-                }
-                icon, text, detail = phase_info.get(phase, ('', '未知状态', ''))
-                _live_cn = {'等待玩家确认': '等待确认', '选择英雄中': '选择中'}
-                self._overlay.set_live_status(icon, text, _live_cn.get(detail, detail))
+                icon, text, detail = _PHASE_INFO.get(phase, ('', '未知状态', ''))
+                self._overlay.set_live_status(icon, text, _LIVE_CN.get(detail, detail))
                 # 离开 ReadyCheck 时隐藏面板并清除状态文字
                 if phase != 'ReadyCheck':
                     self._overlay.show_ready_check_buttons(False)
@@ -1354,6 +1572,8 @@ class AppController(QObject):
                     print('[App] 游戏开始，隐藏小窗')
                     self._overlay.clear_champions()
                     self._overlay.update_current_champion('')
+                    # v5.2: 离开选人 → 队友战力一起收起（否则面板会跟着进游戏）
+                    self._clear_team_power()
                     # v13 优化项 2:"对局即将开始" 1.5s 预告 → 让用户多看一眼备选结果
                     self._overlay.set_live_status('⚔️', '对局即将开始', '')
                     # v4.1.65: 标记预告窗口截止时刻, 让周期兜底在此期间不误收小窗
@@ -1364,6 +1584,13 @@ class AppController(QObject):
                 elif phase in ('EndOfGame', 'WaitingForStats', 'PreEndOfGame'):
                     print('[App] 游戏结束，显示小窗')
                     self._overlay.safe_show()
+                # v5.3: 进选人界面 → 拉队友近期战绩，交给独立浮层（ui/team_float.py）。
+                # 幂等（同一批队友只算一次）；关闭开关、脚本没跑、没连上都直接跳过。
+                if phase == 'ChampSelect':
+                    self._maybe_refresh_team_power()
+                else:
+                    # 任何离开选人的迁移都清面板（含 Lobby/None/直接跳 InProgress）
+                    self._clear_team_power()
         except Exception as e:
             print(f'[App] 阶段处理异常: {type(e).__name__}: {e}')
 
@@ -1423,7 +1650,9 @@ class AppController(QObject):
                 # 状态还没查出来：记成 auto 意图，结果回来再决定。
                 # 用独立意图值而不是布尔 —— 自动启动**绝不能弹窗**，
                 # 而用户主动点启动则应该弹（见 _on_lic_result）。
-                self._auto_start_fired = True
+                # v5.1.9: **不置 _auto_start_fired** —— 否则兑现时直接 _start()
+                # 绕过用户设置的 0~120s 延时, 也绕过断线保护。兑现时改走
+                # _maybe_auto_start_on_connect() 完整判定。
                 self._lic_pending_start = 'auto'
                 self._prewarm_license()
                 return
@@ -1492,6 +1721,11 @@ class AppController(QObject):
             if cur_id:
                 name = self._champ_data.get(cur_id, '')
                 self._overlay.update_current_champion(name)
+            # v5.2: 兜底触发队友战力 —— 脚本在选人界面中途启动 / 用户在选人界面
+            # 里才打开开关时, 阶段事件不会再来一次, 只有靠这里的 1s 轮询补上。
+            # _maybe_refresh_team_power 内部有 inflight + sig_key 双重幂等,
+            # 正常每局只真正查一次。
+            self._maybe_refresh_team_power()
         except Exception as e:
             print(f'[App] 备选英雄处理异常: {type(e).__name__}: {e}')
 
@@ -1798,7 +2032,19 @@ class AppController(QObject):
                                   on_ready=_on_ready, pool=self._icon_pool)
 
     def _dl_mastery_icon(self, cid, idx):
-        """熟练度 top3 英雄头像: 复用英雄图标缓存, 回调主窗渲染。"""
+        """熟练度 top3 英雄头像: 复用英雄图标缓存, 回调主窗渲染。
+
+        ⚠️ v5.3.6 修复：IconCache.request() 命中缓存时**不触发 on_ready**（它
+        只在下载路径里回调）—— 旧实现只调 request，于是"图标已在缓存"时头像
+        永远空白；只有缓存被清、真走下载路径的那次才会回填。这里按 _on_bench
+        的既有范式：先 hit 拿 bytes 手动回填，未命中才走 request 下载。
+        """
+        data = self._cache_champ.hit(cid)
+        if data:
+            if self._main:
+                self._main.set_mastery_icon(idx, data)
+            return
+
         def _on_ready(key, data):
             if self._main:
                 self._main.set_mastery_icon(idx, data)
@@ -2160,6 +2406,302 @@ class AppController(QObject):
         except Exception as e:
             print(f'[App] 选人信息处理异常: {type(e).__name__}: {e}')
 
+    # ==================== v5.3: 队友浮层（独立窗口，不发聊天框默认） ====================
+    #
+    # 与上游 sona「牛马检测器」的关键差别：**默认不发聊天框**。
+    # 上游把每行拼成文本 POST 到选人聊天会话（lcu.sendChampSelectMessage）；
+    # 本项目渲染到独立浮层（ui/team_float.py），全程不向 LCU 发任何消息。
+    # 用户可显式打开「自动发到聊天框」开关，打开后同一批队友合并成一条发送一次。
+    #
+    # 线程模型（本项目最容易踩的坑，这里按既有范式走）：
+    #   main 主线程（_on_phase / _on_bench 由 core 的 poll 或 WS 线程调进入，
+    #   但那些回调本身在后台线程）→ 这里只提交线程池任务；
+    #   线程池 worker 做完 HTTP + 算法 → emit _team_power_sig；
+    #   Qt 按 receiver（self，主线程）亲和自动 QueuedConnection → 槽在主线程渲染。
+
+    def _team_power_setting(self):
+        """取队友浮层相关设置（容错：settings 可能还没就绪）。"""
+        try:
+            s = self._main.get_settings() if self._main else {}
+        except Exception:
+            s = {}
+        enabled = bool(s.get('team_power_panel', False))
+        post_chat = bool(s.get('team_power_post_chat', False))
+        try:
+            count = int(s.get('team_power_fetch_count', 20) or 20)
+        except (TypeError, ValueError):
+            count = 20
+        return enabled, post_chat, max(5, min(50, count))
+
+    def _maybe_refresh_team_power(self, session=None):
+        """进选人阶段时触发一次队友战力查询（幂等：同一批队友只算一次）。
+
+        两个触发源（都幂等，重复调用无副作用）：
+          · _on_phase('ChampSelect')  —— 阶段迁移（主要入口）
+          · _on_bench（选人期间每 1s 轮询）—— 兜底：脚本中途启动/开关中途打开
+            时阶段不会再次迁移，只靠阶段事件会永远不触发。
+
+        ⚠️ check-then-set 跨线程（poll/WS 线程 + 线程池），必须持锁 ——
+        否则两个线程都能通过 inflight 检查，同一批队友拉两遍 SGP。
+        """
+        try:
+            enabled, _post_chat, _count = self._team_power_setting()
+            if not enabled or not self._team_float:
+                return
+            with self._team_power_lock:
+                if self._team_power_inflight:
+                    return
+                self._team_power_inflight = True
+            self._detail_pool.submit(self._team_power_worker)
+        except Exception as e:
+            with self._team_power_lock:
+                self._team_power_inflight = False
+            print(f'[队友战力] 触发失败: {type(e).__name__}: {e}')
+
+    def _team_power_worker(self):
+        """后台线程：读选人会话 → 拉每人近期战绩 → 算分 → 排回主线程渲染。
+
+        全程不抛异常（任何一步失败都降级成"查不到"，面板显示 --）。
+
+        ⚠️ 只有**真的算出结果**或**确认应该清空**时才 emit；"已算过、跳过"这条
+        路径必须**不 emit**。原实现用 `return` 跳过后仍会走到末尾的
+        `emit(rows=[], ...)` —— 而 _on_bench 每秒触发一次，表现为面板刚显示就被
+        一秒一次的空结果清掉（用户看到的是"闪一下就没了"）。
+        """
+        rows = []
+        hint = ''
+        sig = ''
+        should_emit = True   # False = 本次跳过，保留屏上已有内容
+        try:
+            enabled, post_chat, count = self._team_power_setting()
+            if not enabled:
+                # 开关被关掉 → 应该清空（用户主动关的，面板不该留着）
+                should_emit = True
+                raise _TeamPowerSkip()
+            team = self._sgp.get_champ_select_team()
+            players = team.get('players') or []
+            if not players:
+                # 不在选人阶段 / 没有可分析队友 → 清空（离开选人的正常路径）
+                print('[队友战力] 当前不在选人阶段或没有可分析队友')
+                should_emit = True
+                raise _TeamPowerSkip()
+
+            queue_id = team.get('queue_id') or 0
+            is_hex = _strength.is_hex_mayhem_mode(team.get('game_mode'))
+            session_id = str(team.get('session_id') or '')
+
+            # 同一批队友只算一次。sig 用 **sorted(puuid)**：换楼（选人顺序变了）
+            # 不该触发重算 —— 人没变，只是显示次序变了。
+            # v5.3.8: 加入 session_id —— 修复「同一选人会话因阶段抖动被发两次」。
+            # session['id'] 每场对局唯一，阶段抖动时不变，换新对局才变。
+            sig = '%s|%s|%s' % (
+                session_id,
+                queue_id,
+                ','.join(sorted(p.get('puuid', '') for p in players)))
+            with self._team_power_lock:
+                if sig == self._team_power_sig_key:
+                    should_emit = False      # 已算过 → 静默跳过，不清面板
+                    raise _TeamPowerSkip()
+                self._team_power_sig_key = sig
+
+            enriched = []
+            for p in players:
+                puuid = p.get('puuid') or ''
+                # v5.3.2 战力不显示修复：海斗模式（KIWI 2400/自定义 3270）的历史
+                # 对局不在当前 queue_id 下（自定义局不计入战绩库），按当前队列
+                # 精确过滤必然查空 → 显示「萌新上线」。海斗评分函数内部会按
+                # gameMode == 'KIWI' 自己筛，所以 KIWI 模式查全量近期对局即可。
+                q_filter = 0 if is_hex else queue_id
+                games = self._sgp.get_match_history(puuid, count=count,
+                                                    queue_id=q_filter) if puuid else []
+                strength = _strength.calculate_player_strength_score(games, puuid) if games else None
+                hex_score = _strength.calculate_hex_mayhem_score(games, puuid) \
+                    if (games and is_hex) else None
+                stats = {
+                    'puuid': puuid,
+                    'floor': p.get('floor'),
+                    'cell_id': p.get('cell_id'),
+                    'game_name': p.get('game_name') or '',
+                    'tag_line': p.get('tag_line') or '',
+                    'is_me': bool(p.get('is_me')),
+                    'win_rate': None,
+                    'kda': None,
+                    'strength_score': strength,
+                    'hex_mayhem_score': hex_score,
+                    # v5.2.1: "查不到"分三种，别都显示成「无战绩」：
+                    #   'ok'     有成绩数据
+                    #   'empty'  真的没打过该模式（客户端明确回了空列表）
+                    #   'failed' 查询本身失败（鉴权过期 / 网络 / 接口异常）
+                    # 原实现把 failed 也渲染成「萌新上线 无战绩」，让鉴权 401
+                    # 看起来像"这些人真没战绩"，故障被完全掩盖（真实踩到）。
+                    'fetch': 'ok' if games else 'empty',
+                }
+                # 胜率 / KDA 走同一批有效对局（与分数同口径，避免"分数按 20 场、
+                # 胜率按 30 场"这种自相矛盾）。
+                ref = (hex_score or {}).get('games') or (strength or {}).get('games') or []
+                if ref:
+                    wins = sum(1 for g in ref if g.get('win'))
+                    stats['win_rate'] = wins / len(ref) * 100.0
+                    kdas = [g.get('kda') for g in ref if isinstance(g.get('kda'), (int, float))]
+                    if kdas:
+                        stats['kda'] = sum(kdas) / len(kdas)
+                elif games:
+                    # 有原始对局却算不出分 = 数据格式不对（例如降级路径没转换）
+                    stats['fetch'] = 'failed'
+                if not puuid:
+                    stats['fetch'] = 'failed'
+                enriched.append(stats)
+
+            titles = _strength.assign_team_titles(enriched, is_hex)
+            # v5.1.29: 兜底不再一律「萌新上线」。
+            # 缺陷现象(用户 2026-12-04 截图): 5 行全显示「🆕 萌新上线」，
+            # 但每行都有真实海斗战力(2435/1569/2405/2566/2961) —— 有分却没称号。
+            # 根因: assign_team_titles 只把「拿到分」的玩家放进排名，取不到的不进
+            # dict；而这里 `titles.get(i, format_title(99))` 的兜底恒为「萌新上线」，
+            # 于是"为什么没分到"被彻底掩盖(与 v5.2.1 修过的「401 渲染成无战绩」
+            # 是同一类错误: 故障被渲染成正常业务态)。
+            # 现在: 有分数却没称号 → 按分数补位 + 打日志留证；真没分数才给萌新上线。
+            _filled, _unfilled = _strength.fill_missing_titles(enriched, is_hex, titles)
+            if _unfilled:
+                print('[队友战力] ⚠️ %d 人有分数却没分到称号，已按分数补位: %s'
+                      % (len(_unfilled),
+                         ', '.join('idx%d=%.0f' % (i, v) for i, v in _unfilled)))
+            for i, st in enumerate(enriched):
+                emoji, title = titles.get(i, _strength.format_title(99))
+                score_src = st.get('hex_mayhem_score') if is_hex else st.get('strength_score')
+                if score_src and score_src.get('score') is not None:
+                    score_text = (str(int(score_src['score'])) if is_hex
+                                  else '%.1f' % float(score_src['score']))
+                else:
+                    score_text = '--'
+                rows.append({
+                    'floor': st.get('floor'),
+                    'title': '%s %s' % (emoji, title),
+                    'win_rate': st.get('win_rate'),
+                    'kda': st.get('kda'),
+                    'score_text': score_text,
+                    'is_me': st.get('is_me'),
+                    'fetch': st.get('fetch'),
+                    # v5.3.5: 标签下发给渲染层 —— 海斗模式显示「海斗胜率 /
+                    # 海斗战力」，普通模式显示「胜率 / 综合评分」。避免渲染层
+                    # 再判断模式（单一事实来源在 worker 这里）。
+                    'win_label': '海斗胜率' if is_hex else '胜率',
+                    'score_label': '海斗战力' if is_hex else '综合评分',
+                })
+            rows.sort(key=lambda r: (r.get('floor') or 99))
+            label = '海斗战力' if is_hex else '综合评分'
+            hint = '近%d场 · %s' % (count, label)
+            print('[队友战力] 已算好 %d 人（%s, post_chat=%s）'
+                  % (len(rows), hint, post_chat))
+        except _TeamPowerSkip:
+            pass
+        except Exception as e:
+            print(f'[队友战力] 计算失败: {type(e).__name__}: {e}')
+            rows = []
+            should_emit = True
+        finally:
+            with self._team_power_lock:
+                self._team_power_inflight = False
+        if not should_emit:
+            return
+        try:
+            self._team_power_sig.emit(rows, hint, sig)
+        except Exception as e:
+            print(f'[队友战力] 结果派发失败: {type(e).__name__}: {e}')
+
+    @ui_slot
+    def _on_team_power_ready(self, rows, hint='', sig=''):
+        """主线程：把结果交给独立浮层 + 按开关发聊天框（唯一 UI 写入点）。"""
+        try:
+            # v5.1.9: 只在仍处于选人阶段时才渲染 —— worker 拉 5 人战绩需数秒,
+            # 期间离开选人会先清面板, 这个迟到结果不能再把它弹回大厅/等待界面。
+            if self._core.current_phase != 'ChampSelect':
+                return
+            rows = rows or []
+            if self._team_float:
+                self._team_float.set_rows(rows)
+            if rows:
+                self._maybe_post_team_chat(rows, sig)
+        except Exception as e:
+            print(f'[队友战力] 渲染失败: {type(e).__name__}: {e}')
+
+    def _maybe_post_team_chat(self, rows, sig):
+        """v5.3: 开了「自动发到聊天框」开关时，把五行合并成一条发一次。
+
+        去重：_team_chat_sent_key == sig 说明这一批人已发过，换楼/重算不重发。
+
+        ⚠️ v5.3.1 卡死修复：POST 不能在主线程同步发 —— LCU 假死/超时会阻塞
+        事件循环（实测主线程卡 _do_log、窗口 Responding=False）。这里只做
+        文本拼接与去重判定，真正的网络发送丢进 _detail_pool 后台线程。
+        """
+        try:
+            _enabled, post_chat, _count = self._team_power_setting()
+            if not post_chat:
+                return
+            with self._team_power_lock:
+                if sig and sig == self._team_chat_sent_key:
+                    return
+            lines = []
+            for r in rows:
+                floor = r.get('floor', '?')
+                title = str(r.get('title') or '')
+                wr = r.get('win_rate')
+                kda = r.get('kda')
+                has_wr = isinstance(wr, (int, float))
+                has_kda = isinstance(kda, (int, float))
+                win_label = str(r.get('win_label') or '胜率')
+                score_label = str(r.get('score_label') or '综合评分')
+                if not has_wr and not has_kda:
+                    stats = '查询失败' if r.get('fetch') == 'failed' else '无战绩'
+                else:
+                    wr_s = ('%.0f%%' % wr) if has_wr else '--'
+                    kda_s = ('%.2f' % kda) if has_kda else '--'
+                    score = str(r.get('score_text') or '--')
+                    stats = '%s%s KDA%s %s%s' % (win_label, wr_s, kda_s,
+                                                 score_label, score)
+                lines.append('%s楼 %s %s' % (floor, title, stats))
+            text = '\n'.join(lines)
+            # 先占位去重（防 1s 轮询在后台发送完成前重复投递），失败会回滚。
+            with self._team_power_lock:
+                self._team_chat_sent_key = sig
+            self._detail_pool.submit(self._post_team_chat_worker, text, sig)
+        except Exception as e:
+            print(f'[聊天] 队友数据发送失败: {type(e).__name__}: {e}')
+
+    def _post_team_chat_worker(self, text, sig):
+        """后台线程：真正 POST 到选人聊天。失败回滚去重键，下次仍可重试。"""
+        try:
+            ok = self._api.send_champ_select_message(text)
+            if ok:
+                # v5.3.3 修复：字符串 % 与 + 的优先级 —— `%` 先于 `+`，
+                # 原写法 `'...%d' % text.count('\n') + 1` 会先格式化再 +1，
+                # 变成 str + int → TypeError，导致"发送成功"反而被当异常回滚。
+                print('[聊天] 已发送队友数据（%d 行）' % (text.count('\n') + 1))
+            else:
+                with self._team_power_lock:
+                    if self._team_chat_sent_key == sig:
+                        self._team_chat_sent_key = ''
+                print('[聊天] 发送未成功，已允许重试')
+        except Exception as e:
+            with self._team_power_lock:
+                if self._team_chat_sent_key == sig:
+                    self._team_chat_sent_key = ''
+            print(f'[聊天] 发送线程异常: {type(e).__name__}: {e}')
+
+    def _clear_team_power(self):
+        """离开选人阶段：收起浮层 + 复位去重键（下一局重新算）。"""
+        # v5.1.9: sig_key 写入移进锁 —— 与 _team_power_worker 的读-写同锁,
+        # 避免"锁外写共享状态"与 worker 竞态。
+        with self._team_power_lock:
+            self._team_power_sig_key = ''
+            self._team_chat_sent_key = ''
+            self._team_power_inflight = False
+        try:
+            if self._team_float:
+                self._team_float.clear_rows()
+        except Exception:
+            pass
+
     def _emit_ws_connected(self):
         """WS 后台线程 → 主线程的适配层(on_open)。
 
@@ -2197,6 +2739,14 @@ class AppController(QObject):
         """
         try:
             self._conn.reset()
+            # v5.2.2: 断线时清掉 SGP 的 token / 区服缓存。
+            # 与 LeagueAkari 的 _onLcuNotConnected(() => setToken(null)) 同构。
+            # 不清的话，重连到另一个账号/大区时会拿着旧 token 一直 401
+            # （旧 token 的 issuer 指向旧大区，换区后必然失效）。
+            try:
+                self._sgp.on_disconnected()
+            except Exception:
+                pass
             # v4.4.x(P1): 原实现在这里调 self._core.refresh_connection() —— 它是
             # 同步 REST(get_current_summoner), 而本函数由 _ws_disconnected_sig 排回
             # **主线程**执行, 等于 WS 每次闪断都在主线程打一次可能超时数秒的 REST,
@@ -2586,8 +3136,12 @@ class AppController(QObject):
         else:
             self._probe_fail_count += 1
             # 连续失败 ≥2 才判未连接,关游戏场景通常失败 1 次(socket 还在断)
-            # + 关掉那一刻 RST,第 2 次 timeout 才真正确认
-            if self._ui_connected and self._probe_fail_count >= 2:
+            # + 关掉那一刻 RST,第 2 次 timeout 才真正确认。
+            # v5.1.9: 但 WS 仍 on_open(权威已连)时不得翻红 —— 与 _refresh_ui_conn
+            # 两处判未连接的保护对齐, 否则主窗被 REST 探活翻红、小窗又因 WS 绿,
+            # 第三次出现主窗/小窗连接态撕裂。
+            if self._ui_connected and self._probe_fail_count >= 2 \
+                    and not self._ws_confirmed_connected():
                 # v4.4.0(P1-2 接线): 探活失败但进程/端口还在时, 两种原因完全
                 # 不同 —— "客户端假死(请求超时)" 与 "端口还在但鉴权/网关已废"。
                 # LCUAPI 一直维护着最后一处 REST 失败原因(原先无人读取, 等于
@@ -2841,11 +3395,22 @@ class AppController(QObject):
 
         params: 传给新实例的完整命令行参数(不含 exe 路径本身)。
                 frozen 时 exe 直接用、cwd 取 exe 同级; 源码运行时 cwd 取当前目录。
+        v5.1.28: 内部强制拼上 --handoff —— 提权新实例必须豁免单实例闸门,
+        否则旧实例还持着互斥体, 新实例会被自己的锁挡在门外直接退出。
         返回 True  = ShellExecuteW 返回值 >32, 已成功请求提权(新实例即将接管);
              False = 用户取消 UAC 或调用失败。
         """
-        exe = sys.executable
-        cwd = os.path.dirname(exe) if getattr(sys, 'frozen', False) else os.getcwd()
+        params = (params.strip() + ' ' + _HANDOFF_FLAG).strip()
+        if getattr(sys, 'frozen', False):
+            exe = sys.executable
+            cwd = os.path.dirname(exe)
+        else:
+            # v5.1.9: 源码运行时 sys.executable 是裸 python.exe, ShellExecuteW(runas)
+            # 只会拉起一个无参 Python 控制台, 提权无效。改用 pyw? 不, 本项目源码
+            # 入口是 main.py, 用 python.exe 传 __file__ 才有意义。
+            exe = sys.executable
+            cwd = os.path.dirname(os.path.abspath(__file__))
+            params = f'"{os.path.abspath(__file__)}" {params}'.strip()
         shell32 = ctypes.WinDLL('shell32', use_last_error=True)
         shell32.ShellExecuteW.argtypes = [
             ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p,
@@ -2913,7 +3478,9 @@ class AppController(QObject):
             if getattr(sys, 'frozen', False):
                 params = '--stop-all'
             else:
-                params = f'"{os.path.abspath(__file__)}" --stop-all'
+                # v5.1.9: _runas_restart 在源码模式已负责拼 __file__ 前缀,
+                # 这里只传业务参数, 否则会出现双份路径。
+                params = '--stop-all'
             if not self._runas_restart(params, tag=tag):
                 print(f'{tag} UAC 未授权')
                 return False
@@ -3074,6 +3641,14 @@ class AppController(QObject):
             self._lic_pending_start = None
             if intent == 'activate':
                 self._prompt_activation(force_reason_clear=True)
+            elif intent == 'auto':
+                # v5.1.9: 自动启动兑现走完整判定 —— 保住用户设置的延时、
+                # "脚本已在跑/正在启动"与断线保护, 不在 _on_lic_result 里裸调 _start()。
+                if self._ui_connected and self._license_ok():
+                    self._auto_start_fired = False
+                    self._maybe_auto_start_on_connect()
+                else:
+                    print('[自动启动] 授权就绪时客户端已不在, 取消自动启动')
             elif self._license_ok():
                 self._start()
             elif intent == 'user':
@@ -3145,7 +3720,12 @@ class AppController(QObject):
         """
         try:
             if self._lic_status is not None:
-                self._prompt_activation(force_reason_clear=force_reason_clear)
+                # v5.1.9: 状态就绪且已可放行时, 不再无意义地弹激活窗 ——
+                # 原实现无条件 _prompt_activation(), 已激活用户也会被弹窗打断。
+                if not self._license_ok():
+                    self._prompt_activation(force_reason_clear=force_reason_clear)
+                else:
+                    self._lic_prompt_retries = 0
                 return
             n = getattr(self, '_lic_prompt_retries', 0) + 1
             self._lic_prompt_retries = n
@@ -3518,7 +4098,13 @@ class AppController(QObject):
             import traceback
             traceback.print_exc()
             msg = f'{type(e).__name__}: {e}'
-        print(f'[全部停止] {("✅ " if ok else "⚠️ ") + msg} → 3 秒后停止脚本')
+        # v5.1.9: emoji print 在 GBK 控制台下会抛 UnicodeEncodeError —— 一旦
+        # 在这里崩掉, 后台线程死亡、后面的 stop_all_done 永不 emit, "全部停止"
+        # 只关 LOL 停不下脚本(v4.6.5 同类死法)。包 try 降级为纯文本。
+        try:
+            print(f'[全部停止] {("✅ " if ok else "⚠️ ") + msg} → 3 秒后停止脚本')
+        except Exception:
+            print(f'[全部停止] {("OK: " if ok else "WARN: ") + msg} -> 3 秒后停止脚本')
         # v4.6.5 修: 原写 `time.sleep(...)` —— 但本模块导入的是 `import time as _time`
         # (第 19 行), 全局根本没有 `time` 这个名字, 于是这里必然抛
         # NameError: name 'time' is not defined。
@@ -3649,6 +4235,8 @@ class AppController(QObject):
             self._tray.hide()
         if self._overlay:
             self._overlay.close()
+        if self._team_float:
+            self._team_float.close()
         if self._main:
             self._main.close()
         # v4.4.0(P2-10 配套): 关闭日志文件句柄并还原 sys.stdout/stderr。
@@ -3991,8 +4579,9 @@ class AppController(QObject):
     def _on_preinput_click(self, cid):
         """v4.9.13:小窗单击备选英雄 → 切换预输入, 并把结果回推给小窗画蓝光。
 
-        纯内存操作(不碰 REST), 主线程直接做即可 —— 换英雄本身由 core 的 1s 轮询
-        在下一拍执行, 与偏好换英雄完全同一条链路。
+        标记写好后(v5.1.5)立即派发后台线程做「点击即换」: 目标已在备选池就马上
+        bench_swap, 消除"等下一个 1s 轮询拍"的延迟 —— 预输入与偏好秒换同速。
+        即时换人失败/未验证时, core 的 1s 轮询 _do_preinput 仍是兜底, 语义不变。
         """
         try:
             got = self._core.toggle_preinput(cid)
@@ -4001,6 +4590,18 @@ class AppController(QObject):
             got = 0
         if self._overlay:
             self._overlay.set_preinput(got)
+        # 点击即换: 只对"标记成功"的目标发起; 取消(got=0)不该换人。
+        if got:
+            threading.Thread(
+                target=self._preinput_swap_worker, args=(got,),
+                daemon=True, name='app-preinput-swap').start()
+
+    def _preinput_swap_worker(self, cid):
+        """后台执行 swap_preinput_now(含 bench_swap 读回, 最坏 REST 超时级, 不能占主线程)。"""
+        try:
+            self._core.swap_preinput_now(cid)
+        except Exception as e:
+            print(f'[操作] 预输入即时切换异常: {type(e).__name__}: {e}')
 
     @ui_slot
     def _on_swap(self, cid):
@@ -4080,11 +4681,19 @@ class AppController(QObject):
         icon = self._make_icon()
         self._app.setWindowIcon(icon)
         self._main = MainWindow()
+        # v5.1.28: 给主窗口打 SetPropW 标记, 第二实例靠它定位并唤醒本窗口。
+        # 必须在 show 前打 —— 窗口显示后第二实例的 EnumWindows 才能枚举到。
+        try:
+            _mark_main_window(self._main.winId())
+        except Exception as e:
+            print(f'[单实例] 主窗口标记失败(不影响运行): {type(e).__name__}: {e}')
         # v18:构造之间穿插 processEvents —— 让 splash 的三点动画在重活间隙真实转动,
         # 用户看到"正在加载"而非一整段卡死帧后才跳变主窗
         if splash:
             app.processEvents()
         self._overlay = OverlayWindow()
+        # v5.3: 独立队友浮层（置顶穿透、跟随客户端、只在选人阶段显示）
+        self._team_float = TeamFloatWindow()
         # 同步主窗口设置到小窗
         self._overlay.update_settings(self._main.get_settings())
         self._connect_signals()
@@ -4606,6 +5215,27 @@ def _quarantine_own_runtime_dir():
 
 
 def main():
+    # v5.1.28: 单实例闸门 —— 放在一切工作之前(包括清理解压残骸),
+    # 让第二实例不做任何多余磁盘 IO 就退出。
+    # 豁免: --allow-multi(调试双开)。
+    # 🔴 --handoff(提权换手) **不能**跳过取锁 —— 它必须照样 CreateMutexW 拿句柄:
+    #    旧实例还持着同一互斥对象, 换手实例拿到的句柄引用同一个内核对象,
+    #    旧实例 1.5s 后退出、释放句柄时, 该对象因换手实例仍持句柄而存活,
+    #    换手实例自然成为新 primary。若跳过取锁, 旧实例退出后互斥对象随之销毁,
+    #    系统陷入"无锁"状态, 下次双击又会开出新实例(实测 20:06 换手后 20:10 复现)。
+    if not _has_flag(_ALLOW_MULTI_FLAG):
+        _h, primary = _acquire_single_instance()
+        if not primary and not _has_flag(_HANDOFF_FLAG):
+            # 普通第二实例: 唤醒已有窗口后退出。
+            try:
+                _handle_secondary_instance()
+            finally:
+                # 第二实例也是 onefile, 同样要隔离自己的解压目录,
+                # 避免 bootloader 收尾时弹"删不掉临时目录"的模态框。
+                _quarantine_own_runtime_dir()
+                import os as _os
+                _os._exit(0)
+        # --handoff 且 not primary: 持句柄继续启动(见上方说明), 等旧实例让位。
     # v4.6.6: 先清历史残骸(实测会堆到上百 MB), 再初始化 Qt。
     # 放在最前面: 此时还没加载任何 Qt/依赖 dll, 删除成功率最高。
     _cleanup_stale_runtime_dirs()

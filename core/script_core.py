@@ -295,6 +295,90 @@ class ScriptCore:
             print('[Core] 已取消预输入英雄')
         return new_cid
 
+    def swap_preinput_now(self, cid) -> Optional[bool]:
+        """v5.1.5: 预输入「点击即换」—— 消除比偏好秒换多等一个 1s 轮询拍的延迟。
+
+        背景(用户 2026-11-29 体感): 偏好换人走 WS 事件, 池里一出现立即 bench_swap;
+        而预输入点击只 toggle_preinput 记标记, 真正换人要等下一次 1s 轮询的
+        _do_preinput —— 平均多 0.5s、最坏 1s, 体感"预输入比偏好慢"。
+        本方法在**标记写好后**立即同步尝试换人(由 main 在后台线程调用), 复用
+        _do_auto_pick 同一条链路(同一把 _swap_lock + 冷却 + 命中标记), 不另起炉灶。
+
+        返回三态, 语义与 bench_swap 对齐:
+          True  = 已确认换到目标英雄
+          None  = 请求已发出但读回未验证(慢同步, 下一轮 _do_preinput 会兜底读回)
+          False = 不满足即时换人条件(未锁定/开关关/标记已取消/目标不在池),
+                  退回 1s 轮询兜底 —— 调用方不应把 False 当错误。
+
+        安全设计:
+          - 进方法后**重新读** _preinput_cid —— 用户可能在后台线程排队期间改选/取消,
+            只对"当前标记仍是本次点击的那个英雄"才换, 换错目标/取消后还换都不可接受。
+          - 非阻塞抢 _swap_lock: 抢不到说明自动流程正在写选人状态, 直接返回 False
+            交给下一轮 _do_preinput, 绝不与点卡/自动换互卡。
+          - 与 _do_preinput 共用一个 _preinput_hit 标记 —— 无论哪条路径先成功,
+            另一条都会被"已命中"守卫挡住, 不会双 POST。
+        """
+        if not self._settings.get('auto_preinput_champion'):
+            return False
+        if self._phase != 'ChampSelect':
+            return False
+        try:
+            cid = int(cid)
+        except (TypeError, ValueError):
+            return False
+        if cid <= 0:
+            return False
+        # 当前标记必须仍是本次点击的那个英雄(用户没在排队期间改选/取消)
+        with self._preinput_lock:
+            if self._preinput_cid != cid:
+                return False
+            if self._preinput_hit:
+                return True   # 已经命中过, 无需再换
+        if not self._swap_lock.acquire(blocking=False):
+            return False
+        try:
+            s = self._api.get_champ_select_session()
+            if not s:
+                return False
+            my_id, bench_ids = self._extract_session_state(s)
+            # 还没锁定(无 bench 交换阶段)或当前已是目标 → 不重复换
+            if not bench_ids:
+                return False
+            if cid not in set(bench_ids):
+                return False
+            if my_id == cid:
+                with self._preinput_lock:
+                    self._preinput_hit = True
+                return True
+            now = time.time()
+            if self._swap_unconfirmed_cooling(cid, now):
+                return None
+            ok = self._api.bench_swap(cid)
+            name = self._champ_data.get(cid, str(cid))
+            if ok is None:
+                self._last_swap = now
+                self._last_swap_unconfirmed_t = now
+                self._last_swap_unconfirmed_cid = cid
+                print(f'[Core] 预输入即时切换未验证(请求已发出, REST 读回失败): '
+                      f'championId={cid}')
+                return None
+            if not ok:
+                print(f'[Core] 预输入即时切换失败(API返回False), 交回轮询重试: '
+                      f'championId={cid}')
+                return False
+            self._last_swap = now
+            self._mark_swap_confirmed(cid)
+            with self._preinput_lock:
+                self._preinput_hit = True
+            print(f'[Core] 预输入即时切换 → {name}({cid}) 成功, 本局不再被偏好换走')
+            self._emit(self._on_status_update, f'✅ 已切到预输入 {name}')
+            return True
+        except Exception as e:
+            print(f'[Core] 预输入即时切换异常: {type(e).__name__}: {e}')
+            return False
+        finally:
+            self._swap_lock.release()
+
     @property
     def summoner_name(self):
         if not self._summoner:
@@ -490,6 +574,11 @@ class ScriptCore:
             self._connected = True
             self._poll_fail_count = 0  # 连接成功，重置失败计数
             self._emit(self._on_connection_changed, True, self.summoner_name)
+            # v5.1.9: 首次连接时 _load_champ_data 可能因 LCU 尚未就绪而失败,
+            # 且它内部不重试; 若此前加载失败(空表), 重连成功时补拉一次,
+            # 否则本会话英雄名/图标会一直降级成数字 id。
+            if not self._champ_data:
+                self._load_champ_data()
             # v23:重连成功同样对账一次(客户端可能已处于任意状态,如已开房间/已在选人)
             self._reconcile_state()
         except Exception:
@@ -823,9 +912,15 @@ class ScriptCore:
                     self._release_accept()
 
             if delay > 0:
-                self._start_countdown(delay, '⏳ 接受倒计时', do_accept,
-                                      on_cancel=self._clear_accept_pending,
-                                      kind='accept')  # v4.4.0(P1-7): 独立计数器
+                try:
+                    self._start_countdown(delay, '⏳ 接受倒计时', do_accept,
+                                          on_cancel=self._clear_accept_pending,
+                                          kind='accept')  # v4.4.0(P1-7): 独立计数器
+                except Exception as e:
+                    # v5.1.9: 倒计时线程启动失败必须复位 pending —— 否则本局后续
+                    # ReadyCheck 全被 _claim_accept 挡回, 自动接受永久失效。
+                    self._release_accept()
+                    print(f'[Core] 接受倒计时启动失败: {type(e).__name__}: {e}')
             else:
                 do_accept()
         except Exception as e:
@@ -870,7 +965,7 @@ class ScriptCore:
                 my_id = p.get('championId')
                 break
         bench = s.get('benchChampions')
-        if bench is None:
+        if not bench:
             bench = s.get('bench') or []
         bench_ids = []
         for b in bench:
@@ -993,14 +1088,37 @@ class ScriptCore:
         try:
             preferred = self._settings.get('preferred_champions', [])
 
-            # 1) 优先 REST 试偏好(命中即锁, 不消耗点卡流程)
-            if preferred:
-                locked_cid = self._api.pick_champion(list(preferred))
+            # v5.1.4(用户 2026-11-29 日志实锤): 预输入只在**锁定后**的 bench 阶段生效,
+            # 未锁定阶段完全不看它 —— 用户预输入兰博, 脚本先点卡随机锁一张别的,
+            # 再等 1s 轮询发现 bench 里有兰博才换, 观感"预输入根本没有秒选"。
+            # 修法: 未锁定阶段的 REST 试锁候选顺序改为 预输入 > 偏好。预输入是用户
+            # 显式指令, 且 pick_champion 的试错法对"不在本局卡里"的英雄无副作用
+            # (204 静默忽略), 把它排在队首只赚不亏 —— 命中即秒锁, 不中自动回落偏好。
+            candidates = []
+            with self._preinput_lock:
+                pre_cid = self._preinput_cid
+            if pre_cid and self._settings.get('auto_preinput_champion'):
+                candidates.append(pre_cid)
+            for cid in preferred:
+                if cid and cid not in candidates:
+                    candidates.append(cid)
+
+            # 1) 优先 REST 试锁(预输入 > 偏好; 命中即锁, 不消耗点卡流程)
+            if candidates:
+                locked_cid = self._api.pick_champion(candidates)
                 if locked_cid:
                     self._last_pick_t = now
                     name = self._champ_data.get(locked_cid, str(locked_cid))
-                    print(f'[Core] 自动选英雄(REST命中偏好) → {name}')
-                    self._emit(self._on_status_update, f'✅ 已选 {name}')
+                    if pre_cid and locked_cid == pre_cid:
+                        # 预输入在初始选人就命中: 记"本局已命中", 蓝光停在目标上,
+                        # 后续 bench 阶段分支②(current_id==cid) 会挡住偏好换人。
+                        with self._preinput_lock:
+                            self._preinput_hit = True
+                        print(f'[Core] 自动选英雄(REST命中预输入) → {name}')
+                        self._emit(self._on_status_update, f'✅ 已选(预输入) {name}')
+                    else:
+                        print(f'[Core] 自动选英雄(REST命中偏好) → {name}')
+                        self._emit(self._on_status_update, f'✅ 已选 {name}')
                     return
 
             # 2) REST 全空 → 点卡兜底(仅在大乱斗类队列且开关开启)
@@ -1291,7 +1409,11 @@ class ScriptCore:
 
             # 计时器信息
             timer = session.get('timer', {})
-            info['time_left'] = max(0, int(timer.get('timeLeftInPhase', 0)))
+            try:
+                raw_left = timer.get('timeLeftInPhase')
+                info['time_left'] = max(0, int(raw_left)) if raw_left is not None else 0
+            except (TypeError, ValueError):
+                info['time_left'] = 0
             info['phase'] = timer.get('phase', '')
 
             # 查找当前正在进行的动作
@@ -1545,9 +1667,14 @@ class ScriptCore:
         if delay > 0:
             # v4.4.0(P1-7): kind='return' —— v4.3.11 那个"返回倒计时被离开 ReadyCheck
             # 时的清理顺手打断"的事故, 在这一层就根除了(独立计数器)。
-            self._start_countdown(delay, '⏳ 返回倒计时', self._do_play_again,
-                                  on_cancel=self._clear_return_pending,
-                                  kind='return')
+            try:
+                self._start_countdown(delay, '⏳ 返回倒计时', self._do_play_again,
+                                      on_cancel=self._clear_return_pending,
+                                      kind='return')
+            except Exception as e:
+                # v5.1.9: 倒计时线程启动失败必须复位 pending, 否则本局自动返回失效。
+                self._return_pending = False
+                print(f'[Core] 返回倒计时启动失败: {type(e).__name__}: {e}')
         else:
             # v41: delay=0 也走后台线程, 避免 _do_play_again 的 15s 重试循环
             # 阻塞 poll 轮询线程(原 delay=0 直接在 poll 线程跑)

@@ -433,8 +433,13 @@ class WebSocketListener:
         return base64.b64encode(f'riot:{token}'.encode()).decode()
 
     def _dispatch(self, event_data):
+        # v5.1.9: 分发前在锁内做一次快照 —— on() 写侧已加锁, 读侧若裸迭代
+        # dict, 运行中注册 handler 触发 rehash 会抛 "dictionary changed size
+        # during iteration"。快照后按不可变副本分发。
+        with self._handlers_lock:
+            snapshot = {k: list(v) for k, v in self._handlers.items()}
         if isinstance(event_data, str):
-            for pattern, handlers in self._handlers.items():
+            for pattern, handlers in snapshot.items():
                 if event_data == pattern or (pattern.endswith('*') and event_data.startswith(pattern[:-1])):
                     for h in handlers:
                         try:
@@ -450,14 +455,14 @@ class WebSocketListener:
         etype = event_data.get('eventType', '')
         payload = {'uri': uri, 'eventType': etype, 'data': data}
 
-        if uri in self._handlers:
-            for h in self._handlers[uri]:
+        if uri in snapshot:
+            for h in snapshot[uri]:
                 try:
                     h(payload)
                 except Exception as e:
                     self._report_error(
                         f'[WS] 处理器异常 uri={uri}: {type(e).__name__}: {e}')
-        for pattern, handlers in self._handlers.items():
+        for pattern, handlers in snapshot.items():
             if pattern != uri and pattern.endswith('*') and uri.startswith(pattern[:-1]):
                 for h in handlers:
                     try:

@@ -521,7 +521,10 @@ class IconCache:
                         # v4.6.10 修: 临时文件判据独立 —— 实测 `{key}.png.tmp.{pid}.{tid}`
                         # 既不匹配图片后缀、也不 endswith('.tmp'), 原先这里根本删不掉它
                         # (文档却承诺"删除残留 .tmp")。现用 is_temp_file() 显式覆盖。
-                        if is_temp_file(f) or f.lower().endswith(IMAGE_SUFFIXES):
+                        # v5.1.9: 同时接受 .log/.log.1 —— 与 core.cache_cleaner 的
+                        # is_cleanable_file 口径一致, 避免"清点算得到、清理删不掉"漂移。
+                        if (is_temp_file(f) or f.lower().endswith(IMAGE_SUFFIXES)
+                                or f.lower().endswith(('.log', '.log.1'))):
                             os.remove(p)
                             removed += 1
                     except OSError:

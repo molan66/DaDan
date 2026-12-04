@@ -1089,6 +1089,158 @@ class TestPreinputChampion(unittest.TestCase):
         c.toggle_preinput(103)
         self.assertEqual(c.toggle_preinput(99), 99, '点另一个英雄应直接改标记，不是取消')
 
+    # ---- v5.1.4: 未锁定阶段预输入优先试锁（用户 2026-11-29 报障） ----
+    def _initial_core(self, locked_cid=None, **settings):
+        """构造带 pick_champion 假实现的 core, 专测 _try_initial_pick。
+
+        默认关点卡兜底 —— 未锁定时 pick_champion 返回 None 会落到点卡兜底,
+        而点卡兜底依赖 clicker/窗口, 单测里直接关掉让它提前 return。
+        """
+        from core.script_core import ScriptCore
+
+        calls = []
+
+        class _API(object):
+            def pick_champion(self, candidates):
+                calls.append(list(candidates))
+                return locked_cid
+
+        c = ScriptCore(_API(), None)
+        c._phase = 'ChampSelect'
+        c._running = True
+        c._settings.update({'auto_select_champion': True,
+                            'auto_preinput_champion': True,
+                            'auto_pick_click_fallback': False})
+        if settings:
+            c._settings.update(settings)
+        return c, calls
+
+    def test_initial_pick_preinput_before_preferred(self):
+        """未锁定阶段试锁候选必须 预输入 > 偏好。"""
+        c, calls = self._initial_core(locked_cid=None,
+                                      preferred_champions=[99, 7])
+        c.toggle_preinput(103)
+        c._try_initial_pick(queue_id=450, allow_subset=True)
+        self.assertEqual(calls, [[103, 99, 7]],
+                         '未锁定阶段预输入没排到偏好之前 —— 预输入不会秒锁')
+
+    def test_initial_pick_preinput_hit_marks_hit(self):
+        """预输入在初始选人就锁定时, 必须记 _preinput_hit, 防后续 bench 漂移。"""
+        c, calls = self._initial_core(locked_cid=103,
+                                      preferred_champions=[99])
+        c.toggle_preinput(103)
+        c._try_initial_pick(queue_id=450, allow_subset=True)
+        self.assertEqual(calls, [[103, 99]])
+        self.assertTrue(c._preinput_hit,
+                        '初始锁定的预输入没记命中, 后续会被偏好换走')
+
+    def test_initial_pick_preinput_alone_without_preferred(self):
+        """没有偏好时, 预输入也要独自进候选(不能因列表空而不试锁)。"""
+        c, calls = self._initial_core(locked_cid=None)
+        c.toggle_preinput(103)
+        c._try_initial_pick(queue_id=450, allow_subset=True)
+        self.assertEqual(calls, [[103]],
+                         '无偏好时预输入没进初始试锁候选')
+
+    def test_initial_pick_switch_off_skips_preinput(self):
+        """开关关着时, 预输入不得进入初始试锁候选(退回纯偏好)。"""
+        c, calls = self._initial_core(locked_cid=None,
+                                      preferred_champions=[99],
+                                      auto_preinput_champion=False)
+        c.toggle_preinput(103)  # 开关关着: toggle 内部清标记并返回 0
+        self.assertEqual(c.preinput_champion, 0)
+        c._try_initial_pick(queue_id=450, allow_subset=True)
+        self.assertEqual(calls, [[99]],
+                         '关着预输入开关, 预输入英雄仍进了初始试锁候选')
+
+    # ---- v5.1.5: 预输入点击即换（用户 2026-11-29 体感"预输入比偏好慢"） ----
+    def _now_core(self, bench=None, my_id=57, swap_ret=True, **settings):
+        """构造带 get_champ_select_session 假实现的 core, 专测 swap_preinput_now。"""
+        from core.script_core import ScriptCore
+
+        calls = []
+        bench = bench if bench is not None else [103]
+
+        class _API(object):
+            def get_champ_select_session(self):
+                return {'localPlayerCellId': 9,
+                        'myTeam': [{'cellId': 9, 'championId': my_id}],
+                        'benchChampions': [{'championId': b} for b in bench]}
+
+            def bench_swap(self, cid):
+                calls.append(cid)
+                return swap_ret
+
+        c = ScriptCore(_API(), None)
+        c._phase = 'ChampSelect'
+        c._running = True
+        c._settings.update({'auto_pick_champion': True, 'auto_preinput_champion': True})
+        if settings:
+            c._settings.update(settings)
+        return c, calls
+
+    def test_swap_now_swaps_immediately(self):
+        """目标在备选池 → 立即 bench_swap, 不等 1s 轮询。"""
+        c, calls = self._now_core(bench=[103])
+        c.toggle_preinput(103)
+        self.assertIs(c.swap_preinput_now(103), True,
+                      '预输入点击即换没发出 bench_swap')
+        self.assertEqual(calls, [103], '点击即换路径没走 bench_swap')
+        self.assertTrue(c._preinput_hit, '即时切换成功后没记命中标记')
+
+    def test_swap_now_not_in_bench(self):
+        """目标不在池 → 不换, 交回轮询兜底。"""
+        c, calls = self._now_core(bench=[7, 8])
+        c.toggle_preinput(103)
+        self.assertIs(c.swap_preinput_now(103), False)
+        self.assertEqual(calls, [], '目标不在池里仍发了 bench_swap')
+
+    def test_swap_now_cancel_before_swap(self):
+        """排队期间用户取消预输入 → 绝不换。"""
+        c, calls = self._now_core(bench=[103])
+        c.toggle_preinput(103)
+        c.toggle_preinput(103)   # 再点一次 = 取消
+        self.assertIs(c.swap_preinput_now(103), False)
+        self.assertEqual(calls, [], '用户已取消预输入, 后台线程仍换了英雄')
+
+    def test_swap_now_switch_off(self):
+        """开关关闭 → 不换。"""
+        c, calls = self._now_core(bench=[103],
+                                  auto_preinput_champion=False)
+        self.assertIs(c.swap_preinput_now(103), False)
+        self.assertEqual(calls, [], '开关关着仍走点击即换')
+
+    def test_swap_now_not_locked_no_bench(self):
+        """还没锁定(备选池为空) → 不换, 等轮询在 bench 出现后再换。"""
+        c, calls = self._now_core(bench=[])
+        c.toggle_preinput(103)
+        self.assertIs(c.swap_preinput_now(103), False)
+        self.assertEqual(calls, [], '未锁定(池空)仍发了 bench_swap')
+
+    def test_swap_now_already_current(self):
+        """当前已是目标 → 记命中, 不重复 bench_swap。"""
+        c, calls = self._now_core(bench=[103], my_id=103)
+        c.toggle_preinput(103)
+        self.assertIs(c.swap_preinput_now(103), True)
+        self.assertEqual(calls, [], '当前已是目标仍重复 bench_swap')
+        self.assertTrue(c._preinput_hit)
+
+    def test_swap_now_hit_blocks_double_post(self):
+        """命中后再调 → 直接返回 True, 不再 POST(与 _do_preinput 同一命中守卫)。"""
+        c, calls = self._now_core(bench=[103])
+        c.toggle_preinput(103)
+        c.swap_preinput_now(103)
+        c.swap_preinput_now(103)
+        self.assertEqual(calls, [103], '命中后再次点击即换重复发了 bench_swap')
+
+    def test_swap_now_unverified_records_cooldown(self):
+        """读回未验证(返回 None) → 记冷却, 冷却期内不再 POST。"""
+        c, calls = self._now_core(bench=[103], swap_ret=None)
+        c.toggle_preinput(103)
+        self.assertIsNone(c.swap_preinput_now(103))
+        c.swap_preinput_now(103)
+        self.assertEqual(calls, [103], '未验证冷却期内重复 POST 了 bench_swap')
+
     # ---- ① 池里有就换（与偏好同一套轮询驱动） ----
     def test_swaps_to_preinput_when_in_bench(self):
         c, calls = self._core()

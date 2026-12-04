@@ -353,27 +353,38 @@ class LCUAPI:
     _OPTIONAL_NOTED: dict = {}
     _OPTIONAL_NOTE_LOCK = threading.Lock()
 
+    def _note_optional_once(self, ep: str, msg: str) -> None:
+        """可选端点失败按 ep 去重留痕一次（v5.1.9 从 _get_optional 抽出复用）。"""
+        with self._OPTIONAL_NOTE_LOCK:
+            if ep in self._OPTIONAL_NOTED:
+                return
+            self._OPTIONAL_NOTED[ep] = True
+            try:
+                from core.logger import redact_sensitive as _rs
+                shown = _rs(msg)
+            except Exception:
+                shown = msg
+            print(f'[API] 可选端点获取失败(本会话只提示一次, 返回默认值): '
+                  f'{ep} → {shown}')
+
     def _get_optional(self, ep: str, default=None):
         try:
             return self.get(ep)
         except Exception as e:
             msg = str(e)
-            # 业务性 4xx(如 404 无会话/无数据) = 服务端已在线应答, 静默转 default
+            # 业务性 4xx(如 404 无会话/无数据) = 服务端已在线应答, 静默转 default。
+            # v5.1.9: 401/403 是鉴权失败(token 过期/换号), 绝不能与"无数据"混为一谈
+            # —— 否则自动接受/自动选英雄/点赞/战绩会无痕失效, 且 v5.2.1 的
+            # failed/empty 三态拿不到这个故障。这里单独留痕。
+            if msg.startswith('API错误 [401') or msg.startswith('API错误 [403'):
+                self._note_optional_once(ep, msg)
+                return default
             if msg.startswith('API错误 [4'):
                 return default
             if msg.startswith('API错误 [3'):
                 return default
-            # 其余(超时/连接失败/5xx/401/403/解析失败) = 值得留痕的连通性问题
-            with self._OPTIONAL_NOTE_LOCK:
-                if ep not in self._OPTIONAL_NOTED:
-                    self._OPTIONAL_NOTED[ep] = True
-                    try:
-                        from core.logger import redact_sensitive as _rs
-                        shown = _rs(msg)
-                    except Exception:
-                        shown = msg
-                    print(f'[API] 可选端点获取失败(本会话只提示一次, 返回默认值): '
-                          f'{ep} → {shown}')
+            # 其余(超时/连接失败/5xx/解析失败) = 值得留痕的连通性问题
+            self._note_optional_once(ep, msg)
             return default
 
     def post(self, ep: str, data=None, **kw) -> Any:
@@ -502,10 +513,8 @@ class LCUAPI:
         "No end of game stats available"(业务答复), 归入 _checked 的 4xx
         分支 raise Exception —— 这里捕获并返回 None, 调用方按"暂不可用"降级。
         """
-        try:
-            return self._get_optional('/lol-end-of-game/v1/eog-stats-block')
-        except Exception:
-            return None
+        # v5.1.9: _get_optional 内部已兜底永不抛出, 外层 try/except 属死代码。
+        return self._get_optional('/lol-end-of-game/v1/eog-stats-block')
 
     def download_profile_icon(self, icon_id: int) -> Optional[bytes]:
         """下载召唤师头像 bytes（首页账号卡用）。
@@ -602,6 +611,83 @@ class LCUAPI:
     # ==================== 英雄选择 ====================
     def get_champ_select_session(self) -> Optional[Dict]:
         return self._get_optional('/lol-champ-select/v1/session')
+
+    def send_champ_select_message(self, text: str) -> bool:
+        """v5.3: 把一条文本发到当前选人聊天（自动发队友数据开关用）。
+
+        会话 id 优先取选人 session 的 `chatDetails`（Riot 把它塞在 champ-select
+        会话里，结构为 {'multiUserChatId': ..., 'multiUserChatRoomName': ...}，
+        腾讯服实测 conversations 列表里只有 type='chat' 的私聊，没有
+        championSelect 类型），拿不到再退回从 conversations 里找。
+        全部失败返回 False（调用方据此降级为「只显示浮层」）。
+        """
+        try:
+            conv_id = self._champ_select_chat_id()
+            if not conv_id:
+                print('[聊天] 找不到选人聊天会话 id，跳过发送')
+                return False
+            self.post(
+                '/lol-chat/v1/conversations/%s/messages' % conv_id,
+                data={'body': text, 'type': 'chat'})
+            return True
+        except Exception as e:
+            print(f'[聊天] 选人聊天发送失败: {type(e).__name__}: {e}')
+            return False
+
+    def _champ_select_chat_id(self):
+        """提取选人聊天会话 id（腾讯服 + 外服兼容）。
+
+        v5.3.4「4 次只发 1 次」根因：conversations 里的 championSelect 会话是
+        **异步注册**的（进选人后 LCU 先建 MUC 聊天室，稍后才挂进列表），算完
+        数据时列表可能还没有它，旧逻辑落到「任意会话兜底」→ 把消息发给了私聊
+        好友。本方法按稳定性排序：
+          ① conversations 里 type == 'championSelect'（外服标准，已验证可发）
+          ② 选人 session 的 chatDetails.multiUserChatId 拼
+             '@lol-champ-select.pvp.net'（进选人即存在，不依赖列表刷新）
+          ③ conversations 里 type == 'customGame'（自定义局聊天）
+        找不到就返回 '' —— **绝不拿私聊/未知会话兜底**（宁可少发，不能发错人）。
+        """
+        # ① 先看列表里有没有现成的 championSelect
+        try:
+            convs = self.get('/lol-chat/v1/conversations')
+            if isinstance(convs, list):
+                for c in convs:
+                    if isinstance(c, dict) and c.get('type') == 'championSelect':
+                        cid = c.get('id')
+                        if cid:
+                            print(f'[聊天] 命中会话 type=championSelect id={cid}')
+                            return str(cid)
+        except Exception as e:
+            print(f'[聊天] 读 conversations 失败: {type(e).__name__}: {e}')
+        # ② 用选人 session 的 MUC id 拼出标准会话 id（腾讯服稳定路径）
+        try:
+            s = self.get_champ_select_session()
+            if isinstance(s, dict):
+                cd = s.get('chatDetails') or {}
+                if isinstance(cd, dict):
+                    muc = cd.get('multiUserChatId') or ''
+                    if muc:
+                        cid = str(muc)
+                        if not cid.endswith('@lol-champ-select.pvp.net'):
+                            cid = cid + '@lol-champ-select.pvp.net'
+                        print(f'[聊天] 用 chatDetails 拼会话 id={cid}')
+                        return cid
+        except Exception:
+            pass
+        # ③ 自定义局聊天兜底
+        try:
+            convs = self.get('/lol-chat/v1/conversations')
+            if isinstance(convs, list):
+                for c in convs:
+                    if isinstance(c, dict) and c.get('type') == 'customGame':
+                        cid = c.get('id')
+                        if cid:
+                            print(f'[聊天] 命中会话 type=customGame id={cid}')
+                            return str(cid)
+        except Exception:
+            pass
+        print('[聊天] 找不到选人聊天会话，本次不发送')
+        return ''
 
     @staticmethod
     def _champ_select_prefix(s) -> str:

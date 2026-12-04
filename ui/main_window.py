@@ -21,13 +21,13 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt, pyqtSignal, QTimer, QPropertyAnimation
 # v4.4.0 修复(P1-22): QFont 原来在 SidebarButton.paintEvent 内部 import
 # (每次重绘都走一遍模块查找), 提到模块顶部, 字体对象在 __init__ 建好复用。
-from PyQt5.QtGui import (QColor, QPainter, QLinearGradient, QFont,
+from PyQt5.QtGui import (QColor, QPainter, QFont,
                          QPixmap, QPainterPath)
 
 from .styles import Glass, HIG
 # v4.3.0: 对局展示格式化抽到 match_fmt(详情弹窗也要用, 它不能反向 import 本模块);
 # 这里用原名别名导入, 模块内既有调用点无需改动。
-from .match_fmt import (LANE_CN as _LANE_CN, phase_text as _phase_text,
+from .match_fmt import (phase_text as _phase_text,
                         game_mode_text as _game_mode_text,
                         dur_text as _dur_text, time_text as _time_text,
                         lane_text as _lane_text, kda_text as _kda_text,
@@ -963,10 +963,10 @@ class MainWindow(DragMixin, GlassEffectMixin, QMainWindow):
         # 延迟应用 Windows 液态玻璃效果（等待窗口完全创建）
         QTimer.singleShot(200, self._apply_glass_effect)
 
-    def _glass_apply_core(self):
+    def _glass_apply_core(self) -> bool:
         """v4.4.0 修复(P1-21): 真正应用的那一次(由 GlassEffectMixin 去重调度)。"""
         from .glass_effect import apply_liquid_glass
-        apply_liquid_glass(self, enable_shadow=False)
+        return bool(apply_liquid_glass(self, enable_shadow=False))
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -1482,6 +1482,49 @@ class MainWindow(DragMixin, GlassEffectMixin, QMainWindow):
         ch.addWidget(desc_h)
         lay.addWidget(card_h)
 
+        # v5.3(用户要求): 队友战力 —— 选人阶段在独立浮层展示队友近期战绩，
+        # 可选手动发到聊天框（默认关，只显示浮层）。
+        card_tp = GlassCard()
+        ctp = QVBoxLayout(card_tp)
+        ctp.setContentsMargins(14, 12, 14, 12)
+        ctp.setSpacing(8)
+        row_tp, _ = _make_toggle_row('海斗战力', 'team_power_panel',
+                                     self._settings, self._toggles, self._toggle)
+        ctp.addWidget(row_tp)
+
+        # 自动发到聊天框开关（默认关）
+        row_chat, _ = _make_toggle_row('自动发到聊天框', 'team_power_post_chat',
+                                       self._settings, self._toggles, self._toggle,
+                                       default=False)
+        ctp.addWidget(row_chat)
+
+        # 场次选择（近 N 场）：与「自动换英雄」同款加减控件
+        cnt_row = QWidget()
+        cnt_row.setStyleSheet('background:transparent;')
+        cnt_lay = QHBoxLayout(cnt_row)
+        cnt_lay.setContentsMargins(52, 0, 0, 0)
+        cnt_lay.setSpacing(6)
+        cnt_lbl = QLabel('查询场次')
+        cnt_lbl.setStyleSheet(
+            f"font-size:{Glass.FONT_SIZE_SM};color:{Glass.TEXT_SECONDARY};background:transparent;")
+        cnt_lay.addWidget(cnt_lbl)
+        cnt_lay.addStretch()
+
+        # 走 _make_delay_ctrl 的同款样式；但它的单位固定写「秒」，这里用独立控件
+        self._add_team_power_count_ctrl(cnt_lay)
+        ctp.addWidget(cnt_row)
+
+        desc_tp = QLabel(
+            '进选人界面后在 LOL 客户端英雄头像旁浮层列出队友的海斗胜率、KDA 与'
+            '海斗战力（千里马 / 上等马 / 中等马 / 下等马 / 纯牛马）。浮层不遮挡客户端内容、'
+            '只在选人阶段出现。「自动发到聊天框」开启后会把数据合并成一条发到选人聊天。')
+        desc_tp.setWordWrap(True)
+        desc_tp.setStyleSheet(
+            f"font-size:{Glass.FONT_SIZE_XS};color:{Glass.TEXT_MUTED};"
+            f"background:transparent;padding-left:52px;padding-right:8px;")
+        ctp.addWidget(desc_tp)
+        lay.addWidget(card_tp)
+
         # G5:移除"允许接受后再拒绝"伪开关——core 无对应实现,开了无任何效果,
         # 保留只会误导用户。对应 settings 遗留键无害,load 时被忽略。
 
@@ -1971,6 +2014,61 @@ class MainWindow(DragMixin, GlassEffectMixin, QMainWindow):
             f"font-size:{Glass.FONT_SIZE_XS};color:{Glass.TEXT_MUTED};background:transparent;")
         cl.addWidget(d)
         return card
+
+    def _add_team_power_count_ctrl(self, parent):
+        """v5.2:队友战力的「查询场次」加减控件（复用 _make_delay_ctrl 的视觉规格，
+        但单位是「场」且范围 5~50）。"""
+        btn_style = f"""
+            QPushButton{{
+                background: {Glass.PRIMARY_SUBTLE};
+                color: {Glass.TEXT_PRIMARY};
+                border: none;
+                border-radius: {Glass.RADIUS_XS};
+                font-size: {Glass.FONT_SIZE_SM};
+                font-weight: bold;
+                padding: 0;
+                min-width: 28px;
+                min-height: 22px;
+            }}
+            QPushButton:hover{{ background: {Glass.PRIMARY_20}; }}
+            QPushButton:pressed{{ background: {Glass.PRIMARY_30}; padding-top: 1px; }}
+        """
+        key, dflt, mn, mx = 'team_power_fetch_count', 20, 5, 50
+        mb = QPushButton('−')
+        mb.setFixedSize(28, 22)
+        mb.setCursor(Qt.PointingHandCursor)
+        mb.setStyleSheet(btn_style)
+
+        val = QLabel(str(self._settings.get(key, dflt)))
+        val.setFixedWidth(28)
+        val.setAlignment(Qt.AlignCenter)
+        val.setStyleSheet(
+            f"font-size:{Glass.FONT_SIZE_MD};font-weight:bold;"
+            f"color:{Glass.PRIMARY};background:transparent;")
+
+        pb = QPushButton('+')
+        pb.setFixedSize(28, 22)
+        pb.setCursor(Qt.PointingHandCursor)
+        pb.setStyleSheet(btn_style)
+
+        unit = QLabel('场')
+        unit.setStyleSheet(
+            f"font-size:{Glass.FONT_SIZE_XS};color:{Glass.TEXT_MUTED};background:transparent;")
+
+        cur = [int(self._settings.get(key, dflt) or dflt)]
+
+        def update(d):
+            v = max(mn, min(mx, cur[0] + d))
+            cur[0] = v
+            val.setText(str(v))
+            self._on_setting(key, v)
+
+        mb.clicked.connect(lambda: update(-5))
+        pb.clicked.connect(lambda: update(5))
+        parent.addWidget(mb)
+        parent.addWidget(val)
+        parent.addWidget(pb)
+        parent.addWidget(unit)
 
     def _make_delay_ctrl(self, parent, key, default, mn, mx):
         btn_style = f"""
@@ -3274,6 +3372,14 @@ class MainWindow(DragMixin, GlassEffectMixin, QMainWindow):
             # 为什么默认关: 它改变了点一个按钮的可见后果(主窗消失), 属于"用户没要求
             # 就不该发生"的界面变化。显式开启才生效。
             'lol_launch_to_overlay': False,
+            # v5.3(用户要求): 队友战力 —— 选人阶段在独立浮层列出 5 名队友近期战绩。
+            # 默认**关**：它会在选人阶段额外打一圈 SGP 战绩请求（5 个人 × N 场），
+            # 没要求就不该默认消耗流量/给客户端加负载。用户在设置里打开才生效。
+            # team_power_fetch_count = 每人查多少场（5~50，步长 5）。
+            # team_power_post_chat = 算完后自动把 5 行合并成一条发到选人聊天（默认关）。
+            'team_power_panel': False,
+            'team_power_fetch_count': 20,
+            'team_power_post_chat': False,
             # v4.8.0: 'lol_steps'(录制的点击步骤)已删除 —— 录制回放功能移除。
             # 老用户设置文件里若还留着这个键, load 时按"未知键"忽略即可, 不做迁移。
             # v4.3.7: 移除 'update_url' —— 自定义更新源设置项已删(不再有对外
