@@ -1,0 +1,2858 @@
+{
+  "schema_version": 1,
+  "collected_at_utc": "2026-12-17T16:47:05.376306+00:00",
+  "scope": "Installed distribution legal files, interpreter license, project license and fixed upstream supplemental documents; not a complete native dependency SBOM or clearance for distribution.",
+  "runtime": {
+    "implementation": "cpython",
+    "version": "3.14.7",
+    "license_source": "interpreter base-prefix/LICENSE.txt",
+    "copied_license": "licenses/python-3.14.7/LICENSE.txt"
+  },
+  "distributions": [
+    {
+      "name": "altgraph",
+      "version": "0.17.5",
+      "license_expression": null,
+      "license_field": "MIT",
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Documentation, https://altgraph.readthedocs.io/en/latest/",
+        "Issue tracker, https://github.com/ronaldoussoren/altgraph/issues",
+        "Repository, https://github.com/ronaldoussoren/altgraph"
+      ],
+      "home_page": "https://altgraph.readthedocs.io",
+      "role": "build/environment tooling; PyInstaller bootloader exception must be retained if frozen",
+      "copied_files": [
+        "licenses/packages/altgraph-0.17.5/altgraph-0.17.5.dist-info/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "license_expression": null,
+      "license_field": "MPL-2.0",
+      "license_classifiers": [
+        "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+      ],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Source, https://github.com/certifi/python-certifi"
+      ],
+      "home_page": "https://github.com/certifi/python-certifi",
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/certifi-2026.11.20/certifi-2026.11.20.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "license_expression": "MIT-0",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Documentation, https://cffi.readthedocs.io/",
+        "Changelog, https://cffi.readthedocs.io/en/latest/whatsnew.html",
+        "Download, https://github.com/python-cffi/cffi/releases",
+        "Contact, https://groups.google.com/forum/#!forum/python-cffi",
+        "Source Code, https://github.com/python-cffi/cffi",
+        "Issue Tracker, https://github.com/python-cffi/cffi/issues"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/cffi-2.1.1/cffi-2.1.1.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "license_expression": null,
+      "license_field": "MIT",
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Changelog, https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md",
+        "Documentation, https://charset-normalizer.readthedocs.io/",
+        "Code, https://github.com/jawah/charset_normalizer",
+        "Issue tracker, https://github.com/jawah/charset_normalizer/issues"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/charset-normalizer-3.5.3/charset_normalizer-3.5.3.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "license_expression": null,
+      "license_field": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "declared_license_files": [
+        "LICENSE.txt"
+      ],
+      "project_urls": [
+        "Homepage, https://github.com/tartley/colorama"
+      ],
+      "home_page": null,
+      "role": "test/environment tooling",
+      "copied_files": [
+        "licenses/packages/colorama-0.4.6/colorama-0.4.6.dist-info/licenses/LICENSE.txt"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.1",
+      "license_expression": "Apache-2.0 OR BSD-3-Clause",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE",
+        "LICENSE.APACHE",
+        "LICENSE.BSD"
+      ],
+      "project_urls": [
+        "changelog, https://cryptography.io/en/latest/changelog/",
+        "documentation, https://cryptography.io/",
+        "homepage, https://github.com/pyca/cryptography",
+        "issues, https://github.com/pyca/cryptography/issues",
+        "source, https://github.com/pyca/cryptography/"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/cryptography-50.0.1/cryptography-50.0.1.dist-info/licenses/LICENSE",
+        "licenses/packages/cryptography-50.0.1/cryptography-50.0.1.dist-info/licenses/LICENSE.APACHE",
+        "licenses/packages/cryptography-50.0.1/cryptography-50.0.1.dist-info/licenses/LICENSE.BSD"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "license_expression": "BSD-3-Clause",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE.md"
+      ],
+      "project_urls": [
+        "Changelog, https://github.com/kjd/idna/blob/master/HISTORY.md",
+        "Issue tracker, https://github.com/kjd/idna/issues",
+        "Source, https://github.com/kjd/idna"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/idna-3.22/idna-3.22.dist-info/licenses/LICENSE.md"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "license_expression": "MIT",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Homepage, https://github.com/pytest-dev/iniconfig"
+      ],
+      "home_page": null,
+      "role": "test/environment tooling",
+      "copied_files": [
+        "licenses/packages/iniconfig-2.3.1/iniconfig-2.3.1.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "license_expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE.txt",
+        "numpy/_core/include/numpy/libdivide/LICENSE.txt",
+        "numpy/_core/src/common/pythoncapi-compat/COPYING",
+        "numpy/_core/src/highway/LICENSE",
+        "numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+        "numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+        "numpy/_core/src/umath/svml/LICENSE",
+        "numpy/fft/pocketfft/LICENSE.md",
+        "numpy/linalg/lapack_lite/LICENSE.txt",
+        "numpy/ma/LICENSE",
+        "numpy/random/LICENSE.md",
+        "numpy/random/src/distributions/LICENSE.md",
+        "numpy/random/src/mt19937/LICENSE.md",
+        "numpy/random/src/pcg64/LICENSE.md",
+        "numpy/random/src/philox/LICENSE.md",
+        "numpy/random/src/sfc64/LICENSE.md",
+        "numpy/random/src/splitmix64/LICENSE.md"
+      ],
+      "project_urls": [
+        "homepage, https://numpy.org",
+        "documentation, https://numpy.org/doc/",
+        "source, https://github.com/numpy/numpy",
+        "download, https://pypi.org/project/numpy/#files",
+        "tracker, https://github.com/numpy/numpy/issues",
+        "release notes, https://numpy.org/doc/stable/release"
+      ],
+      "home_page": null,
+      "role": "installed; excluded by current packaging intent; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/LICENSE.txt",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/ma/LICENSE",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md",
+        "licenses/packages/numpy-2.5.5/numpy/_core/include/numpy/random/LICENSE.txt",
+        "licenses/packages/numpy-2.5.5/numpy/ma/LICENSE",
+        "licenses/packages/numpy-2.5.5/numpy/random/LICENSE.md"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "license_expression": "Apache-2.0 OR BSD-2-Clause",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE",
+        "LICENSE.APACHE",
+        "LICENSE.BSD"
+      ],
+      "project_urls": [
+        "Documentation, https://packaging.pypa.io/",
+        "Source, https://github.com/pypa/packaging"
+      ],
+      "home_page": null,
+      "role": "build/environment tooling; PyInstaller bootloader exception must be retained if frozen",
+      "copied_files": [
+        "licenses/packages/packaging-26.4/packaging-26.4.dist-info/licenses/LICENSE",
+        "licenses/packages/packaging-26.4/packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+        "licenses/packages/packaging-26.4/packaging-26.4.dist-info/licenses/LICENSE.BSD"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "pefile",
+      "version": "2024.8.26",
+      "license_expression": null,
+      "license_field": "MIT",
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [],
+      "home_page": "https://github.com/erocarrera/pefile",
+      "role": "build/environment tooling; PyInstaller bootloader exception must be retained if frozen",
+      "copied_files": [
+        "licenses/packages/pefile-2024.8.26/pefile-2024.8.26.dist-info/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "license_expression": "MIT-CMU",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Release notes, https://pillow.readthedocs.io/en/stable/releasenotes/index.html",
+        "Changelog, https://github.com/python-pillow/Pillow/releases",
+        "Documentation, https://pillow.readthedocs.io",
+        "Funding, https://tidelift.com/lifter/search/pypi/pillow",
+        "Homepage, https://python-pillow.org",
+        "Mastodon, https://fosstodon.org/@pillow",
+        "Security, https://pillow.readthedocs.io/en/stable/handbook/security.html",
+        "Source, https://github.com/python-pillow/Pillow"
+      ],
+      "home_page": null,
+      "role": "installed; excluded by current packaging intent; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/pillow-13.0.0/pillow-13.0.0.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "pip",
+      "version": "26.2.1",
+      "license_expression": "MIT",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "AUTHORS.txt",
+        "LICENSE.txt",
+        "src/pip/_vendor/cachecontrol/LICENSE.txt",
+        "src/pip/_vendor/certifi/LICENSE",
+        "src/pip/_vendor/distlib/LICENSE.txt",
+        "src/pip/_vendor/distro/LICENSE",
+        "src/pip/_vendor/idna/LICENSE.md",
+        "src/pip/_vendor/msgpack/COPYING",
+        "src/pip/_vendor/packaging/LICENSE",
+        "src/pip/_vendor/packaging/LICENSE.APACHE",
+        "src/pip/_vendor/packaging/LICENSE.BSD",
+        "src/pip/_vendor/pkg_resources/LICENSE",
+        "src/pip/_vendor/platformdirs/LICENSE",
+        "src/pip/_vendor/pygments/LICENSE",
+        "src/pip/_vendor/pyproject_hooks/LICENSE",
+        "src/pip/_vendor/requests/LICENSE",
+        "src/pip/_vendor/resolvelib/LICENSE",
+        "src/pip/_vendor/rich/LICENSE",
+        "src/pip/_vendor/tomli/LICENSE",
+        "src/pip/_vendor/tomli_w/LICENSE",
+        "src/pip/_vendor/truststore/LICENSE",
+        "src/pip/_vendor/urllib3/LICENSE.txt"
+      ],
+      "project_urls": [
+        "Changelog, https://pip.pypa.io/en/stable/news/",
+        "Documentation, https://pip.pypa.io",
+        "Homepage, https://pip.pypa.io/",
+        "Source, https://github.com/pypa/pip"
+      ],
+      "home_page": null,
+      "role": "build/environment tooling; PyInstaller bootloader exception must be retained if frozen",
+      "copied_files": [
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/AUTHORS.txt",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/LICENSE.txt",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/certifi/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/distro/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/msgpack/COPYING",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pygments/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/requests/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/rich/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/tomli/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/truststore/LICENSE",
+        "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt",
+        "licenses/packages/pip-26.2.1/pip/_vendor/cachecontrol/LICENSE.txt",
+        "licenses/packages/pip-26.2.1/pip/_vendor/certifi/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/distlib/LICENSE.txt",
+        "licenses/packages/pip-26.2.1/pip/_vendor/distro/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/idna/LICENSE.md",
+        "licenses/packages/pip-26.2.1/pip/_vendor/msgpack/COPYING",
+        "licenses/packages/pip-26.2.1/pip/_vendor/packaging/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/packaging/LICENSE.APACHE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/packaging/LICENSE.BSD",
+        "licenses/packages/pip-26.2.1/pip/_vendor/pkg_resources/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/platformdirs/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/pygments/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/pyproject_hooks/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/requests/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/resolvelib/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/rich/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/tomli/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/tomli_w/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/truststore/LICENSE",
+        "licenses/packages/pip-26.2.1/pip/_vendor/urllib3/LICENSE.txt"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "license_expression": null,
+      "license_field": "MIT",
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Homepage, https://github.com/pytest-dev/pluggy",
+        "Documentation, https://pluggy.readthedocs.io/",
+        "Changelog, https://pluggy.readthedocs.io/en/latest/changelog.html",
+        "Repository, https://github.com/pytest-dev/pluggy",
+        "Issues, https://github.com/pytest-dev/pluggy/issues",
+        "Funding, https://tidelift.com/subscription/pkg/pypi-pluggy"
+      ],
+      "home_page": null,
+      "role": "test/environment tooling",
+      "copied_files": [
+        "licenses/packages/pluggy-1.7.0/pluggy-1.7.0.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "license_expression": null,
+      "license_field": "BSD-3-Clause",
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [],
+      "home_page": "https://github.com/giampaolo/psutil",
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/psutil-7.2.2/psutil-7.2.2.dist-info/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "pycparser",
+      "version": "3.0",
+      "license_expression": "BSD-3-Clause",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Homepage, https://github.com/eliben/pycparser"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/pycparser-3.0/pycparser-3.0.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "license_expression": "BSD-2-Clause",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "AUTHORS",
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Homepage, https://pygments.org",
+        "Documentation, https://pygments.org/docs",
+        "Source, https://github.com/pygments/pygments",
+        "Bug Tracker, https://github.com/pygments/pygments/issues",
+        "Changelog, https://github.com/pygments/pygments/blob/master/CHANGES"
+      ],
+      "home_page": null,
+      "role": "test/environment tooling",
+      "copied_files": [
+        "licenses/packages/pygments-2.21.0/pygments-2.21.0.dist-info/licenses/AUTHORS",
+        "licenses/packages/pygments-2.21.0/pygments-2.21.0.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "pyinstaller",
+      "version": "6.22.3",
+      "license_expression": null,
+      "license_field": "GPLv2-or-later with a special exception which allows to use PyInstaller to build and distribute non-free programs (including commercial ones)",
+      "license_classifiers": [
+        "License :: OSI Approved :: GNU General Public License v2 (GPLv2)"
+      ],
+      "declared_license_files": [
+        "COPYING.txt"
+      ],
+      "project_urls": [
+        "Homepage, https://pyinstaller.org",
+        "Documentation, https://pyinstaller.org",
+        "Source Code, https://github.com/pyinstaller/pyinstaller",
+        "Release Notes, https://pyinstaller.org/en/stable/CHANGES.html"
+      ],
+      "home_page": null,
+      "role": "build/environment tooling; PyInstaller bootloader exception must be retained if frozen",
+      "copied_files": [
+        "licenses/packages/pyinstaller-6.22.3/pyinstaller-6.22.3.dist-info/licenses/COPYING.txt"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "pyinstaller-hooks-contrib",
+      "version": "2026.11",
+      "license_expression": null,
+      "license_field": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: Apache Software License",
+        "License :: OSI Approved :: GNU General Public License v2 (GPLv2)"
+      ],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [],
+      "home_page": "https://github.com/pyinstaller/pyinstaller-hooks-contrib",
+      "role": "build/environment tooling; PyInstaller bootloader exception must be retained if frozen",
+      "copied_files": [
+        "licenses/packages/pyinstaller-hooks-contrib-2026.11/pyinstaller_hooks_contrib-2026.11.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "PySide6",
+      "version": "6.12.1",
+      "license_expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LicenseRef-Qt-Commercial.txt"
+      ],
+      "project_urls": [
+        "Homepage, https://pyside.org",
+        "Documentation, https://doc.qt.io/qtforpython",
+        "Repository, https://code.qt.io/cgit/pyside/pyside-setup.git/",
+        "Changelog, https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs",
+        "Tracker, https://qt-project.atlassian.net/browse/PYSIDE"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/pyside6-6.12.1/pyside6-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      ],
+      "missing_files": [],
+      "review": "Metadata offers LGPL/GPL choices, but installed wheel legal files contain only LicenseRef-Qt-Commercial.txt. Supplemental GNU text does not prove exact Qt binary/module/third-party compliance."
+    },
+    {
+      "name": "PySide6_Addons",
+      "version": "6.12.1",
+      "license_expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LicenseRef-Qt-Commercial.txt"
+      ],
+      "project_urls": [
+        "Homepage, https://pyside.org",
+        "Documentation, https://doc.qt.io/qtforpython",
+        "Repository, https://code.qt.io/cgit/pyside/pyside-setup.git/",
+        "Changelog, https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs",
+        "Tracker, https://qt-project.atlassian.net/browse/PYSIDE"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/pyside6-addons-6.12.1/pyside6_addons-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      ],
+      "missing_files": [],
+      "review": "Metadata offers LGPL/GPL choices, but installed wheel legal files contain only LicenseRef-Qt-Commercial.txt. Supplemental GNU text does not prove exact Qt binary/module/third-party compliance."
+    },
+    {
+      "name": "PySide6_Essentials",
+      "version": "6.12.1",
+      "license_expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LicenseRef-Qt-Commercial.txt"
+      ],
+      "project_urls": [
+        "Homepage, https://pyside.org",
+        "Documentation, https://doc.qt.io/qtforpython",
+        "Repository, https://code.qt.io/cgit/pyside/pyside-setup.git/",
+        "Changelog, https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs",
+        "Tracker, https://qt-project.atlassian.net/browse/PYSIDE"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/pyside6-essentials-6.12.1/pyside6_essentials-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      ],
+      "missing_files": [],
+      "review": "Metadata offers LGPL/GPL choices, but installed wheel legal files contain only LicenseRef-Qt-Commercial.txt. Supplemental GNU text does not prove exact Qt binary/module/third-party compliance."
+    },
+    {
+      "name": "PySide6_Pdf",
+      "version": "6.12.1.140",
+      "license_expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LicenseRef-Qt-Commercial.txt"
+      ],
+      "project_urls": [
+        "Homepage, https://pyside.org",
+        "Documentation, https://doc.qt.io/qtforpython",
+        "Repository, https://code.qt.io/cgit/pyside/pyside-setup.git/",
+        "Changelog, https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs",
+        "Tracker, https://qt-project.atlassian.net/browse/PYSIDE"
+      ],
+      "home_page": null,
+      "role": "installed; excluded by current packaging intent; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/pyside6-pdf-6.12.1.140/pyside6_pdf-6.12.1.140.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      ],
+      "missing_files": [],
+      "review": "Metadata offers LGPL/GPL choices, but installed wheel legal files contain only LicenseRef-Qt-Commercial.txt. Supplemental GNU text does not prove exact Qt binary/module/third-party compliance."
+    },
+    {
+      "name": "PySide6_WebEngine",
+      "version": "6.12.1.140",
+      "license_expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LicenseRef-Qt-Commercial.txt"
+      ],
+      "project_urls": [
+        "Homepage, https://pyside.org",
+        "Documentation, https://doc.qt.io/qtforpython",
+        "Repository, https://code.qt.io/cgit/pyside/pyside-setup.git/",
+        "Changelog, https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs",
+        "Tracker, https://qt-project.atlassian.net/browse/PYSIDE"
+      ],
+      "home_page": null,
+      "role": "installed; excluded by current packaging intent; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/pyside6-webengine-6.12.1.140/pyside6_webengine-6.12.1.140.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      ],
+      "missing_files": [],
+      "review": "Metadata offers LGPL/GPL choices, but installed wheel legal files contain only LicenseRef-Qt-Commercial.txt. Supplemental GNU text does not prove exact Qt binary/module/third-party compliance."
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "license_expression": "MIT",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Changelog, https://docs.pytest.org/en/stable/changelog.html",
+        "Contact, https://docs.pytest.org/en/stable/contact.html",
+        "Funding, https://docs.pytest.org/en/stable/sponsor.html",
+        "Homepage, https://docs.pytest.org/en/latest/",
+        "Source, https://github.com/pytest-dev/pytest",
+        "Tracker, https://github.com/pytest-dev/pytest/issues"
+      ],
+      "home_page": null,
+      "role": "test/environment tooling",
+      "copied_files": [
+        "licenses/packages/pytest-9.2.0/pytest-9.2.0.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "pywin32-ctypes",
+      "version": "0.2.3",
+      "license_expression": null,
+      "license_field": "BSD-3-Clause",
+      "license_classifiers": [],
+      "declared_license_files": [],
+      "project_urls": [],
+      "home_page": "https://github.com/enthought/pywin32-ctypes",
+      "role": "build/environment tooling; PyInstaller bootloader exception must be retained if frozen",
+      "copied_files": [
+        "licenses/packages/pywin32-ctypes-0.2.3/pywin32_ctypes-0.2.3.dist-info/LICENSE.txt"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "license_expression": null,
+      "license_field": "Apache-2.0",
+      "license_classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "declared_license_files": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "project_urls": [
+        "Documentation, https://requests.readthedocs.io",
+        "Source, https://github.com/psf/requests"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/requests-2.34.2/requests-2.34.2.dist-info/licenses/LICENSE",
+        "licenses/packages/requests-2.34.2/requests-2.34.2.dist-info/licenses/NOTICE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "license_expression": "MIT",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Source, https://github.com/pypa/setuptools",
+        "Documentation, https://setuptools.pypa.io/",
+        "Changelog, https://setuptools.pypa.io/en/stable/history.html"
+      ],
+      "home_page": null,
+      "role": "build/environment tooling; PyInstaller bootloader exception must be retained if frozen",
+      "copied_files": [
+        "licenses/packages/setuptools-84.2.1/setuptools-84.2.1.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.APACHE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.BSD",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt",
+        "licenses/packages/setuptools-84.2.1/setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE",
+        "licenses/packages/setuptools-84.2.1/setuptools/config/NOTICE",
+        "licenses/packages/setuptools-84.2.1/setuptools/config/_validate_pyproject/NOTICE"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "shiboken6",
+      "version": "6.12.1",
+      "license_expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LicenseRef-Qt-Commercial.txt"
+      ],
+      "project_urls": [
+        "Homepage, https://pyside.org",
+        "Documentation, https://doc.qt.io/qtforpython",
+        "Repository, https://code.qt.io/cgit/pyside/pyside-setup.git/",
+        "Changelog, https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs",
+        "Tracker, https://qt-project.atlassian.net/browse/PYSIDE"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/shiboken6-6.12.1/shiboken6-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      ],
+      "missing_files": [],
+      "review": "Metadata offers LGPL/GPL choices, but installed wheel legal files contain only LicenseRef-Qt-Commercial.txt. Supplemental GNU text does not prove exact Qt binary/module/third-party compliance."
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "license_expression": "MIT",
+      "license_field": null,
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE.txt"
+      ],
+      "project_urls": [
+        "Changelog, https://github.com/urllib3/urllib3/blob/main/CHANGES.rst",
+        "Documentation, https://urllib3.readthedocs.io",
+        "Code, https://github.com/urllib3/urllib3",
+        "Issue tracker, https://github.com/urllib3/urllib3/issues",
+        "Security policy, https://urllib3.readthedocs.io/en/latest/security.html"
+      ],
+      "home_page": null,
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/urllib3-2.8.0/urllib3-2.8.0.dist-info/licenses/LICENSE.txt"
+      ],
+      "missing_files": []
+    },
+    {
+      "name": "websocket-client",
+      "version": "1.9.2",
+      "license_expression": null,
+      "license_field": "Apache-2.0",
+      "license_classifiers": [],
+      "declared_license_files": [
+        "LICENSE"
+      ],
+      "project_urls": [
+        "Documentation, https://websocket-client.readthedocs.io/",
+        "Source, https://github.com/websocket-client/websocket-client/"
+      ],
+      "home_page": "https://github.com/websocket-client/websocket-client",
+      "role": "runtime or Qt runtime dependency; verify actual bundle",
+      "copied_files": [
+        "licenses/packages/websocket-client-1.9.2/websocket_client-1.9.2.dist-info/licenses/LICENSE"
+      ],
+      "missing_files": []
+    }
+  ],
+  "official_sources": [
+    {
+      "url": "https://www.gnu.org/licenses/lgpl-3.0.txt",
+      "kind": "license",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://www.gnu.org/licenses/lgpl-3.0.txt",
+      "path": "licenses/official/LGPL-3.0.txt",
+      "content_type": "text/plain",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+    },
+    {
+      "url": "https://www.gnu.org/licenses/gpl-3.0.txt",
+      "kind": "license",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://www.gnu.org/licenses/gpl-3.0.txt",
+      "path": "licenses/official/GPL-3.0.txt",
+      "content_type": "text/plain",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt",
+      "kind": "license",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt",
+      "path": "licenses/official/GPL-2.0.txt",
+      "content_type": "text/plain",
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+    },
+    {
+      "url": "https://www.gnu.org/licenses/agpl-3.0.txt",
+      "kind": "license",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://www.gnu.org/licenses/agpl-3.0.txt",
+      "path": "licenses/official/AGPL-3.0.txt",
+      "content_type": "text/plain",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "url": "https://www.gnu.org/licenses/fdl-1.3.txt",
+      "kind": "license",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://www.gnu.org/licenses/fdl-1.3.txt",
+      "path": "licenses/official/FDL-1.3.txt",
+      "content_type": "text/plain",
+      "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4"
+    },
+    {
+      "url": "https://doc.qt.io/qtforpython-6/licenses.html",
+      "kind": "documentation",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://doc.qt.io/qtforpython-6/licenses.html",
+      "path": "licenses/official/qt-for-python-licenses.html",
+      "content_type": "text/html",
+      "sha256": "be84bd3364cd42ee2e600ddcffdd50e6d55ae7adbc1c48086ee21e7a01b5a845"
+    },
+    {
+      "url": "https://doc.qt.io/qt-6/licensing.html",
+      "kind": "documentation",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://doc.qt.io/qt-6/licensing.html",
+      "path": "licenses/official/qt-licensing.html",
+      "content_type": "text/html",
+      "sha256": "4e44ffea2f2a76d6a80d8d223b97fae88defcffa1c40e1a78ae418763c61a9f3"
+    },
+    {
+      "url": "https://doc.qt.io/qt-6/licenses-used-in-qt.html",
+      "kind": "documentation",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://doc.qt.io/qt-6/licenses-used-in-qt.html",
+      "path": "licenses/official/qt-third-party.html",
+      "content_type": "text/html",
+      "sha256": "b5bfda6cab6900031fc0597a73bdfe9368e375db3e31d23c3cc2618cdcd93518"
+    },
+    {
+      "url": "https://code.qt.io/cgit/pyside/pyside-setup.git/plain/LICENSES/LGPL-3.0-only.txt?h=v6.12.1",
+      "kind": "versioned-license",
+      "purpose": "Supplemental text or public licensing evidence; does not attest to installed binary provenance.",
+      "status": "downloaded",
+      "final_url": "https://code.qt.io/cgit/pyside/pyside-setup.git/plain/LICENSES/LGPL-3.0-only.txt?h=v6.12.1",
+      "path": "licenses/official/pyside-6.12.1-LGPL-3.0-only.txt",
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "licenses/packages/altgraph-0.17.5/altgraph-0.17.5.dist-info/LICENSE",
+      "bytes": 1002,
+      "sha256": "6c194d6db0c64d45535d10c95142b9b0cda7b7dcc7f1ddee302b3d536f3dbe46",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "altgraph",
+        "version": "0.17.5",
+        "record_path": "altgraph-0.17.5.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/certifi-2026.11.20/certifi-2026.11.20.dist-info/licenses/LICENSE",
+      "bytes": 989,
+      "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "certifi",
+        "version": "2026.11.20",
+        "record_path": "certifi-2026.11.20.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/cffi-2.1.1/cffi-2.1.1.dist-info/licenses/LICENSE",
+      "bytes": 1123,
+      "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "cffi",
+        "version": "2.1.1",
+        "record_path": "cffi-2.1.1.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/charset-normalizer-3.5.3/charset_normalizer-3.5.3.dist-info/licenses/LICENSE",
+      "bytes": 1092,
+      "sha256": "18577485d3704f1a479ded8e573c0976cfed315fd2fd17983fa988da4c2f70d1",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "charset-normalizer",
+        "version": "3.5.3",
+        "record_path": "charset_normalizer-3.5.3.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/colorama-0.4.6/colorama-0.4.6.dist-info/licenses/LICENSE.txt",
+      "bytes": 1491,
+      "sha256": "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "colorama",
+        "version": "0.4.6",
+        "record_path": "colorama-0.4.6.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/cryptography-50.0.1/cryptography-50.0.1.dist-info/licenses/LICENSE",
+      "bytes": 197,
+      "sha256": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "cryptography",
+        "version": "50.0.1",
+        "record_path": "cryptography-50.0.1.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/cryptography-50.0.1/cryptography-50.0.1.dist-info/licenses/LICENSE.APACHE",
+      "bytes": 11360,
+      "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "cryptography",
+        "version": "50.0.1",
+        "record_path": "cryptography-50.0.1.dist-info/licenses/LICENSE.APACHE"
+      }
+    },
+    {
+      "path": "licenses/packages/cryptography-50.0.1/cryptography-50.0.1.dist-info/licenses/LICENSE.BSD",
+      "bytes": 1532,
+      "sha256": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "cryptography",
+        "version": "50.0.1",
+        "record_path": "cryptography-50.0.1.dist-info/licenses/LICENSE.BSD"
+      }
+    },
+    {
+      "path": "licenses/packages/idna-3.22/idna-3.22.dist-info/licenses/LICENSE.md",
+      "bytes": 1541,
+      "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "idna",
+        "version": "3.22",
+        "record_path": "idna-3.22.dist-info/licenses/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/iniconfig-2.3.1/iniconfig-2.3.1.dist-info/licenses/LICENSE",
+      "bytes": 1098,
+      "sha256": "3409fa91f7ace557894632676656e32264fe5ef7581535725dc9a23774551bd4",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "iniconfig",
+        "version": "2.3.1",
+        "record_path": "iniconfig-2.3.1.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/LICENSE.txt",
+      "bytes": 45831,
+      "sha256": "a804dff0ead9fadc5293456410bcbfc32bf024be9c4513459663fb7b442d2341",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+      "bytes": 1039,
+      "sha256": "d544761558b510866c21f7e8a2d5716fca76e0b98117e3b6b86314db7244d150",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+      "bytes": 704,
+      "sha256": "aea41976c720f91bd19725c16916a1ace40eb1ea42620d340e587a5de4bbcea0",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+      "bytes": 21155,
+      "sha256": "d208152e2777ffd0126eacc1bd21c0320d69e4e6b622d21a2a12a47e8ef73763",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/highway/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+      "bytes": 1542,
+      "sha256": "a732977853530066790c42817087f4829b518dd98d340c916acbfd227e39d3cb",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+      "bytes": 1573,
+      "sha256": "585483905b13d4b42f800c55ba99e89d6e2e33ccd5f503e201c07531d148ff41",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+      "bytes": 1523,
+      "sha256": "8db000e158c162e7249787852d8c69764706502ccee725c06641b31c1e95c8af",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+      "bytes": 2314,
+      "sha256": "19060ef465e1797d682ee0fc3081bd25ab1395e995e43d25c9d13c95d9a3cd6b",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/ma/LICENSE",
+      "bytes": 1616,
+      "sha256": "d78dbb208b80d92b4d333e41a4baae50d12444f46e53199fa7726a91de6e2da7",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/ma/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/LICENSE.md",
+      "bytes": 3582,
+      "sha256": "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/random/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+      "bytes": 2805,
+      "sha256": "cf5619f25b112d5ce7c896efffc8e610bcb345dfadcc19f2c1460aa48fff2c9e",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/random/src/distributions/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+      "bytes": 2986,
+      "sha256": "92c10699884321f1c2947fe2a70ab23b0fbf1507f756d89dd08f38c61fc3d4fa",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+      "bytes": 1176,
+      "sha256": "41190663b77bee5302386495a07b7eabfbfa571aa0ae2f11da6764162062fc4f",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+      "bytes": 1540,
+      "sha256": "322ac46d870c8aeead6c53adcccc839296fb3c8e456eae155081297daf7f8013",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/random/src/philox/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+      "bytes": 1253,
+      "sha256": "28cad82ce1379dc529df30da78ec012d7d0d1d576b03ddcb93388aee53659f59",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy-2.5.5.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md",
+      "bytes": 340,
+      "sha256": "454ec7350e478e037061850b67395753b425b1cb0a34bbc26290b020bf89d763",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy-2.5.5.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy/_core/include/numpy/random/LICENSE.txt",
+      "bytes": 1039,
+      "sha256": "d544761558b510866c21f7e8a2d5716fca76e0b98117e3b6b86314db7244d150",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy/_core/include/numpy/random/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy/ma/LICENSE",
+      "bytes": 1616,
+      "sha256": "d78dbb208b80d92b4d333e41a4baae50d12444f46e53199fa7726a91de6e2da7",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy/ma/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/numpy-2.5.5/numpy/random/LICENSE.md",
+      "bytes": 3582,
+      "sha256": "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "numpy",
+        "version": "2.5.5",
+        "record_path": "numpy/random/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/packaging-26.4/packaging-26.4.dist-info/licenses/LICENSE",
+      "bytes": 197,
+      "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "packaging",
+        "version": "26.4",
+        "record_path": "packaging-26.4.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/packaging-26.4/packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "packaging",
+        "version": "26.4",
+        "record_path": "packaging-26.4.dist-info/licenses/LICENSE.APACHE"
+      }
+    },
+    {
+      "path": "licenses/packages/packaging-26.4/packaging-26.4.dist-info/licenses/LICENSE.BSD",
+      "bytes": 1344,
+      "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "packaging",
+        "version": "26.4",
+        "record_path": "packaging-26.4.dist-info/licenses/LICENSE.BSD"
+      }
+    },
+    {
+      "path": "licenses/packages/pefile-2024.8.26/pefile-2024.8.26.dist-info/LICENSE",
+      "bytes": 1083,
+      "sha256": "b44409c067c6da52bfb54bb6624fb11a7b52157c3a13ae1400232f8196e86ad3",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pefile",
+        "version": "2024.8.26",
+        "record_path": "pefile-2024.8.26.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pillow-13.0.0/pillow-13.0.0.dist-info/licenses/LICENSE",
+      "bytes": 78481,
+      "sha256": "988ffe8ab3480b0f4e9a0ab2702bffd73d9fb6b47198043fb3ba101a62fac236",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pillow",
+        "version": "13.0.0",
+        "record_path": "pillow-13.0.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/AUTHORS.txt",
+      "bytes": 12139,
+      "sha256": "4eb1fb1705e2def898e81bcba19c3aac80620d27ba3569d6a6df7b4629d1b5c2",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/AUTHORS.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "634300a669d49aeae65b12c6c48c924c51a4cdf3d1ff086dc3456dc8bcaa2104",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt",
+      "bytes": 558,
+      "sha256": "86eeee87be2a43f3ff1f56496f451f69243926f025fedbb033666c304c4c161b",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/certifi/LICENSE",
+      "bytes": 989,
+      "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/certifi/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt",
+      "bytes": 14531,
+      "sha256": "808e10c8a6ab8deb149ff9b3fb19f447a808094606d712a9ca57fead3552599d",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/distro/LICENSE",
+      "bytes": 11325,
+      "sha256": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/distro/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+      "bytes": 1541,
+      "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/msgpack/COPYING",
+      "bytes": 614,
+      "sha256": "492dedba85da5872f78e6091bcd1fea474d660d35acb4dee964b8aab3f007427",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/msgpack/COPYING"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE",
+      "bytes": 197,
+      "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD",
+      "bytes": 1344,
+      "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE",
+      "bytes": 1023,
+      "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE",
+      "bytes": 1089,
+      "sha256": "29e0fd62e929850e86eb28c3fdccf0cefdf4fa94879011cffb3d0d4bed6d4db6",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pygments/LICENSE",
+      "bytes": 1331,
+      "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/pygments/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE",
+      "bytes": 1081,
+      "sha256": "1b22b049b5267d6dfc23a67bf4a84d8ec04b9fdfb1a51d360e42b4342c8b4154",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/requests/LICENSE",
+      "bytes": 10142,
+      "sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/requests/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE",
+      "bytes": 751,
+      "sha256": "f388fd38cad13112c1dc0f669bbe80e7f84541edbafb72f3030d2ca7642c3c9d",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/rich/LICENSE",
+      "bytes": 1056,
+      "sha256": "deed7c17a4318158190a3ea239cc879a5a50271cebb98ae7025f48fbe58dca15",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/rich/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/tomli/LICENSE",
+      "bytes": 1072,
+      "sha256": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/tomli/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE",
+      "bytes": 1072,
+      "sha256": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/truststore/LICENSE",
+      "bytes": 1086,
+      "sha256": "33be7b7e8fa4fd19b1760e1a8ed8a668bdab852c91b692dd41424bcb725a9fca",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/truststore/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip-26.2.1.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip-26.2.1.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/cachecontrol/LICENSE.txt",
+      "bytes": 558,
+      "sha256": "86eeee87be2a43f3ff1f56496f451f69243926f025fedbb033666c304c4c161b",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/cachecontrol/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/certifi/LICENSE",
+      "bytes": 989,
+      "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/certifi/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/distlib/LICENSE.txt",
+      "bytes": 14531,
+      "sha256": "808e10c8a6ab8deb149ff9b3fb19f447a808094606d712a9ca57fead3552599d",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/distlib/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/distro/LICENSE",
+      "bytes": 11325,
+      "sha256": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/distro/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/idna/LICENSE.md",
+      "bytes": 1541,
+      "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/idna/LICENSE.md"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/msgpack/COPYING",
+      "bytes": 614,
+      "sha256": "492dedba85da5872f78e6091bcd1fea474d660d35acb4dee964b8aab3f007427",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/msgpack/COPYING"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/packaging/LICENSE",
+      "bytes": 197,
+      "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/packaging/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/packaging/LICENSE.APACHE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/packaging/LICENSE.APACHE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/packaging/LICENSE.BSD",
+      "bytes": 1344,
+      "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/packaging/LICENSE.BSD"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/pkg_resources/LICENSE",
+      "bytes": 1023,
+      "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/pkg_resources/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/platformdirs/LICENSE",
+      "bytes": 1089,
+      "sha256": "29e0fd62e929850e86eb28c3fdccf0cefdf4fa94879011cffb3d0d4bed6d4db6",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/platformdirs/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/pygments/LICENSE",
+      "bytes": 1331,
+      "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/pygments/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/pyproject_hooks/LICENSE",
+      "bytes": 1081,
+      "sha256": "1b22b049b5267d6dfc23a67bf4a84d8ec04b9fdfb1a51d360e42b4342c8b4154",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/pyproject_hooks/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/requests/LICENSE",
+      "bytes": 10142,
+      "sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/requests/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/resolvelib/LICENSE",
+      "bytes": 751,
+      "sha256": "f388fd38cad13112c1dc0f669bbe80e7f84541edbafb72f3030d2ca7642c3c9d",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/resolvelib/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/rich/LICENSE",
+      "bytes": 1056,
+      "sha256": "deed7c17a4318158190a3ea239cc879a5a50271cebb98ae7025f48fbe58dca15",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/rich/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/tomli/LICENSE",
+      "bytes": 1072,
+      "sha256": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/tomli/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/tomli_w/LICENSE",
+      "bytes": 1072,
+      "sha256": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/tomli_w/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/truststore/LICENSE",
+      "bytes": 1086,
+      "sha256": "33be7b7e8fa4fd19b1760e1a8ed8a668bdab852c91b692dd41424bcb725a9fca",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/truststore/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pip-26.2.1/pip/_vendor/urllib3/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pip",
+        "version": "26.2.1",
+        "record_path": "pip/_vendor/urllib3/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pluggy-1.7.0/pluggy-1.7.0.dist-info/licenses/LICENSE",
+      "bytes": 1110,
+      "sha256": "d6b65e6c213a5d0b577911d34d6e5949b9f59d76c238c5071a2f3fc16cfb2606",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pluggy",
+        "version": "1.7.0",
+        "record_path": "pluggy-1.7.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/psutil-7.2.2/psutil-7.2.2.dist-info/LICENSE",
+      "bytes": 1577,
+      "sha256": "c7adc4d5d1337a548b967421f1fbe258b93033a0417708fd6f4e38f8ecbceb80",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "psutil",
+        "version": "7.2.2",
+        "record_path": "psutil-7.2.2.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pycparser-3.0/pycparser-3.0.dist-info/licenses/LICENSE",
+      "bytes": 1543,
+      "sha256": "0c846399369ea76ddd7b5c44fe6d16497415fcf015f5cbb508c24bf98b81c5b1",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pycparser",
+        "version": "3.0",
+        "record_path": "pycparser-3.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pygments-2.21.0/pygments-2.21.0.dist-info/licenses/AUTHORS",
+      "bytes": 11048,
+      "sha256": "71a83872ad82f57be692cf827e048e2cd51d45169cfa1ea3f28706d97a872c0f",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "Pygments",
+        "version": "2.21.0",
+        "record_path": "pygments-2.21.0.dist-info/licenses/AUTHORS"
+      }
+    },
+    {
+      "path": "licenses/packages/pygments-2.21.0/pygments-2.21.0.dist-info/licenses/LICENSE",
+      "bytes": 1331,
+      "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "Pygments",
+        "version": "2.21.0",
+        "record_path": "pygments-2.21.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pyinstaller-6.22.3/pyinstaller-6.22.3.dist-info/licenses/COPYING.txt",
+      "bytes": 32604,
+      "sha256": "0598064c7d2718e38d7914a7d08343b2fa008e3bea9ebba2aa7a6ffa5900dd64",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pyinstaller",
+        "version": "6.22.3",
+        "record_path": "pyinstaller-6.22.3.dist-info/licenses/COPYING.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pyinstaller-hooks-contrib-2026.11/pyinstaller_hooks_contrib-2026.11.dist-info/licenses/LICENSE",
+      "bytes": 27666,
+      "sha256": "91d0baaff00773038e72c0a1fc9d5d2d38706b7a2b9c04f34296608f931b9cd0",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pyinstaller-hooks-contrib",
+        "version": "2026.11",
+        "record_path": "pyinstaller_hooks_contrib-2026.11.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pyside6-6.12.1/pyside6-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt",
+      "bytes": 470,
+      "sha256": "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "PySide6",
+        "version": "6.12.1",
+        "record_path": "pyside6-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pyside6-addons-6.12.1/pyside6_addons-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt",
+      "bytes": 470,
+      "sha256": "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "PySide6_Addons",
+        "version": "6.12.1",
+        "record_path": "pyside6_addons-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pyside6-essentials-6.12.1/pyside6_essentials-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt",
+      "bytes": 470,
+      "sha256": "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "PySide6_Essentials",
+        "version": "6.12.1",
+        "record_path": "pyside6_essentials-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pyside6-pdf-6.12.1.140/pyside6_pdf-6.12.1.140.dist-info/licenses/LicenseRef-Qt-Commercial.txt",
+      "bytes": 470,
+      "sha256": "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "PySide6_Pdf",
+        "version": "6.12.1.140",
+        "record_path": "pyside6_pdf-6.12.1.140.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pyside6-webengine-6.12.1.140/pyside6_webengine-6.12.1.140.dist-info/licenses/LicenseRef-Qt-Commercial.txt",
+      "bytes": 470,
+      "sha256": "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "PySide6_WebEngine",
+        "version": "6.12.1.140",
+        "record_path": "pyside6_webengine-6.12.1.140.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/pytest-9.2.0/pytest-9.2.0.dist-info/licenses/LICENSE",
+      "bytes": 1091,
+      "sha256": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pytest",
+        "version": "9.2.0",
+        "record_path": "pytest-9.2.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/pywin32-ctypes-0.2.3/pywin32_ctypes-0.2.3.dist-info/LICENSE.txt",
+      "bytes": 1644,
+      "sha256": "dfa83b3e2709adfcdb838d9ad55823ca674abb780e60563d9dd9544ccbf785e9",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "pywin32-ctypes",
+        "version": "0.2.3",
+        "record_path": "pywin32_ctypes-0.2.3.dist-info/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/requests-2.34.2/requests-2.34.2.dist-info/licenses/LICENSE",
+      "bytes": 10142,
+      "sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "requests",
+        "version": "2.34.2",
+        "record_path": "requests-2.34.2.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/requests-2.34.2/requests-2.34.2.dist-info/licenses/NOTICE",
+      "bytes": 38,
+      "sha256": "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "requests",
+        "version": "2.34.2",
+        "record_path": "requests-2.34.2.dist-info/licenses/NOTICE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools-84.2.1.dist-info/licenses/LICENSE",
+      "bytes": 1023,
+      "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools-84.2.1.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE",
+      "bytes": 7634,
+      "sha256": "ade78d04982d69972d444a8e14a94f87a2334dd3855cc80348ea8e240aa0df2d",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE",
+      "bytes": 1023,
+      "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE",
+      "bytes": 10278,
+      "sha256": "458502e12d97bbf64438606a20044aa85eb05fb0a8a807bb35dbec253fd1fc04",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE",
+      "bytes": 1023,
+      "sha256": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE",
+      "bytes": 1076,
+      "sha256": "9755a18519666e5f0f4cae3daad3d7012bcae48a600b31237d75e9fe134e6683",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE",
+      "bytes": 1076,
+      "sha256": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE",
+      "bytes": 1053,
+      "sha256": "09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE",
+      "bytes": 197,
+      "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.APACHE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.APACHE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.BSD",
+      "bytes": 1344,
+      "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.BSD"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE",
+      "bytes": 1089,
+      "sha256": "29e0fd62e929850e86eb28c3fdccf0cefdf4fa94879011cffb3d0d4bed6d4db6",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE",
+      "bytes": 1072,
+      "sha256": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt",
+      "bytes": 1107,
+      "sha256": "30c23618679108f3e8ea1d2a658c7ca417bdfc891c98ef1a89fa4ff0c9828654",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE",
+      "bytes": 1076,
+      "sha256": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/config/NOTICE",
+      "bytes": 493,
+      "sha256": "2dddf08818297a3b89d43d95ff659d8da85741108c9136dfa3a4d856c0623bd8",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/config/NOTICE"
+      }
+    },
+    {
+      "path": "licenses/packages/setuptools-84.2.1/setuptools/config/_validate_pyproject/NOTICE",
+      "bytes": 18737,
+      "sha256": "09c9bcea95ca086f8bc5bed174e40bc835b297d40fb5f86bbbb570fe0a5581a7",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "setuptools",
+        "version": "84.2.1",
+        "record_path": "setuptools/config/_validate_pyproject/NOTICE"
+      }
+    },
+    {
+      "path": "licenses/packages/shiboken6-6.12.1/shiboken6-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt",
+      "bytes": 470,
+      "sha256": "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "shiboken6",
+        "version": "6.12.1",
+        "record_path": "shiboken6-6.12.1.dist-info/licenses/LicenseRef-Qt-Commercial.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/urllib3-2.8.0/urllib3-2.8.0.dist-info/licenses/LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "urllib3",
+        "version": "2.8.0",
+        "record_path": "urllib3-2.8.0.dist-info/licenses/LICENSE.txt"
+      }
+    },
+    {
+      "path": "licenses/packages/websocket-client-1.9.2/websocket_client-1.9.2.dist-info/licenses/LICENSE",
+      "bytes": 11339,
+      "sha256": "14214b7bbb6952ada76afea206b6c393f2563d4e7678be0232e1a1d216716679",
+      "source": {
+        "kind": "installed-distribution",
+        "distribution": "websocket-client",
+        "version": "1.9.2",
+        "record_path": "websocket_client-1.9.2.dist-info/licenses/LICENSE"
+      }
+    },
+    {
+      "path": "licenses/project/AGPL-3.0.txt",
+      "bytes": 34503,
+      "sha256": "7f8f48e4266aa8fd3033dfaa4bb7f6e83a60c6e099f82d4959b81de90e67cd8f",
+      "source": {
+        "kind": "project-file",
+        "path": "LICENSE",
+        "basis": "project license specified by owner"
+      }
+    },
+    {
+      "path": "licenses/python-3.14.7/LICENSE.txt",
+      "bytes": 35407,
+      "sha256": "935cf13e19f8c31b497d20b05d73623431a226b230c3599bc30fa3348979bc68",
+      "source": {
+        "kind": "python-runtime",
+        "path": "base-prefix/LICENSE.txt",
+        "upstream": "https://docs.python.org/3/license.html"
+      }
+    },
+    {
+      "path": "licenses/official/LGPL-3.0.txt",
+      "bytes": 7652,
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "source": {
+        "kind": "official-url",
+        "url": "https://www.gnu.org/licenses/lgpl-3.0.txt",
+        "final_url": "https://www.gnu.org/licenses/lgpl-3.0.txt"
+      }
+    },
+    {
+      "path": "licenses/official/GPL-3.0.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "source": {
+        "kind": "official-url",
+        "url": "https://www.gnu.org/licenses/gpl-3.0.txt",
+        "final_url": "https://www.gnu.org/licenses/gpl-3.0.txt"
+      }
+    },
+    {
+      "path": "licenses/official/GPL-2.0.txt",
+      "bytes": 17984,
+      "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+      "source": {
+        "kind": "official-url",
+        "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt",
+        "final_url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt"
+      }
+    },
+    {
+      "path": "licenses/official/AGPL-3.0.txt",
+      "bytes": 34523,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "source": {
+        "kind": "official-url",
+        "url": "https://www.gnu.org/licenses/agpl-3.0.txt",
+        "final_url": "https://www.gnu.org/licenses/agpl-3.0.txt"
+      }
+    },
+    {
+      "path": "licenses/official/FDL-1.3.txt",
+      "bytes": 22955,
+      "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+      "source": {
+        "kind": "official-url",
+        "url": "https://www.gnu.org/licenses/fdl-1.3.txt",
+        "final_url": "https://www.gnu.org/licenses/fdl-1.3.txt"
+      }
+    },
+    {
+      "path": "licenses/official/qt-for-python-licenses.html",
+      "bytes": 436694,
+      "sha256": "be84bd3364cd42ee2e600ddcffdd50e6d55ae7adbc1c48086ee21e7a01b5a845",
+      "source": {
+        "kind": "official-url",
+        "url": "https://doc.qt.io/qtforpython-6/licenses.html",
+        "final_url": "https://doc.qt.io/qtforpython-6/licenses.html"
+      }
+    },
+    {
+      "path": "licenses/official/qt-for-python-licenses.txt",
+      "bytes": 100485,
+      "sha256": "dfdf73f69200105dfa45b7d5fb348e6bf0011e9d96e4ead6837142adfa56de84",
+      "source": {
+        "kind": "derived-official-documentation",
+        "url": "https://doc.qt.io/qtforpython-6/licenses.html",
+        "derived_from": "licenses/official/qt-for-python-licenses.html"
+      }
+    },
+    {
+      "path": "licenses/official/qt-licensing.html",
+      "bytes": 24587,
+      "sha256": "4e44ffea2f2a76d6a80d8d223b97fae88defcffa1c40e1a78ae418763c61a9f3",
+      "source": {
+        "kind": "official-url",
+        "url": "https://doc.qt.io/qt-6/licensing.html",
+        "final_url": "https://doc.qt.io/qt-6/licensing.html"
+      }
+    },
+    {
+      "path": "licenses/official/qt-licensing.txt",
+      "bytes": 5294,
+      "sha256": "cddbfb68e25090eec70e0f7cda7df816a5b870e35caf4e6c1412894af0ea3c7c",
+      "source": {
+        "kind": "derived-official-documentation",
+        "url": "https://doc.qt.io/qt-6/licensing.html",
+        "derived_from": "licenses/official/qt-licensing.html"
+      }
+    },
+    {
+      "path": "licenses/official/qt-third-party.html",
+      "bytes": 88635,
+      "sha256": "b5bfda6cab6900031fc0597a73bdfe9368e375db3e31d23c3cc2618cdcd93518",
+      "source": {
+        "kind": "official-url",
+        "url": "https://doc.qt.io/qt-6/licenses-used-in-qt.html",
+        "final_url": "https://doc.qt.io/qt-6/licenses-used-in-qt.html"
+      }
+    },
+    {
+      "path": "licenses/official/qt-third-party.txt",
+      "bytes": 19020,
+      "sha256": "687e3f5c82aaeb0c852e7ece409c801cc4f329698382065e3ba82f3ed64dbeb0",
+      "source": {
+        "kind": "derived-official-documentation",
+        "url": "https://doc.qt.io/qt-6/licenses-used-in-qt.html",
+        "derived_from": "licenses/official/qt-third-party.html"
+      }
+    },
+    {
+      "path": "licenses/official/pyside-6.12.1-LGPL-3.0-only.txt",
+      "bytes": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+      "source": {
+        "kind": "official-url",
+        "url": "https://code.qt.io/cgit/pyside/pyside-setup.git/plain/LICENSES/LGPL-3.0-only.txt?h=v6.12.1",
+        "final_url": "https://code.qt.io/cgit/pyside/pyside-setup.git/plain/LICENSES/LGPL-3.0-only.txt?h=v6.12.1"
+      }
+    }
+  ],
+  "bundle_binary_snapshot": [
+    {
+      "path": "dist/大蛋小助手.exe",
+      "bytes": 61386658
+    },
+    {
+      "path": "onefile/PySide6/MSVCP140.dll",
+      "bytes": 549176
+    },
+    {
+      "path": "onefile/PySide6/MSVCP140_1.dll",
+      "bytes": 27448
+    },
+    {
+      "path": "onefile/PySide6/MSVCP140_2.dll",
+      "bytes": 271672
+    },
+    {
+      "path": "onefile/PySide6/Qt6Concurrent.dll",
+      "bytes": 35128
+    },
+    {
+      "path": "onefile/PySide6/Qt6Core.dll",
+      "bytes": 10501944
+    },
+    {
+      "path": "onefile/PySide6/Qt6Gui.dll",
+      "bytes": 9795896
+    },
+    {
+      "path": "onefile/PySide6/Qt6Network.dll",
+      "bytes": 1753912
+    },
+    {
+      "path": "onefile/PySide6/Qt6OpenGL.dll",
+      "bytes": 1987384
+    },
+    {
+      "path": "onefile/PySide6/Qt6OpenGLWidgets.dll",
+      "bytes": 65336
+    },
+    {
+      "path": "onefile/PySide6/Qt6Qml.dll",
+      "bytes": 5369144
+    },
+    {
+      "path": "onefile/PySide6/Qt6QmlMeta.dll",
+      "bytes": 157496
+    },
+    {
+      "path": "onefile/PySide6/Qt6QmlModels.dll",
+      "bytes": 1013560
+    },
+    {
+      "path": "onefile/PySide6/Qt6QmlWorkerScript.dll",
+      "bytes": 78648
+    },
+    {
+      "path": "onefile/PySide6/Qt6Quick.dll",
+      "bytes": 6717240
+    },
+    {
+      "path": "onefile/PySide6/Qt6QuickControls2.dll",
+      "bytes": 101688
+    },
+    {
+      "path": "onefile/PySide6/Qt6QuickControls2Basic.dll",
+      "bytes": 2542392
+    },
+    {
+      "path": "onefile/PySide6/Qt6QuickControls2BasicStyleImpl.dll",
+      "bytes": 104248
+    },
+    {
+      "path": "onefile/PySide6/Qt6QuickControls2Impl.dll",
+      "bytes": 322360
+    },
+    {
+      "path": "onefile/PySide6/Qt6QuickLayouts.dll",
+      "bytes": 312632
+    },
+    {
+      "path": "onefile/PySide6/Qt6QuickTemplates2.dll",
+      "bytes": 2041656
+    },
+    {
+      "path": "onefile/PySide6/Qt6Svg.dll",
+      "bytes": 609592
+    },
+    {
+      "path": "onefile/PySide6/Qt6Test.dll",
+      "bytes": 384824
+    },
+    {
+      "path": "onefile/PySide6/Qt6Widgets.dll",
+      "bytes": 6488376
+    },
+    {
+      "path": "onefile/PySide6/QtCore.pyd",
+      "bytes": 3518776
+    },
+    {
+      "path": "onefile/PySide6/QtGui.pyd",
+      "bytes": 3940664
+    },
+    {
+      "path": "onefile/PySide6/QtNetwork.pyd",
+      "bytes": 1040184
+    },
+    {
+      "path": "onefile/PySide6/QtOpenGL.pyd",
+      "bytes": 8685880
+    },
+    {
+      "path": "onefile/PySide6/QtQml.pyd",
+      "bytes": 479544
+    },
+    {
+      "path": "onefile/PySide6/QtQuick.pyd",
+      "bytes": 783672
+    },
+    {
+      "path": "onefile/PySide6/QtSvg.pyd",
+      "bytes": 116536
+    },
+    {
+      "path": "onefile/PySide6/QtTest.pyd",
+      "bytes": 186168
+    },
+    {
+      "path": "onefile/PySide6/QtWidgets.pyd",
+      "bytes": 4910904
+    },
+    {
+      "path": "onefile/PySide6/VCRUNTIME140.dll",
+      "bytes": 116024
+    },
+    {
+      "path": "onefile/PySide6/VCRUNTIME140_1.dll",
+      "bytes": 41272
+    },
+    {
+      "path": "onefile/PySide6/opengl32sw.dll",
+      "bytes": 20639544
+    },
+    {
+      "path": "onefile/PySide6/plugins/iconengines/qsvgicon.dll",
+      "bytes": 72504
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qgif.dll",
+      "bytes": 45368
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qicns.dll",
+      "bytes": 56632
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qico.dll",
+      "bytes": 46392
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qjpeg.dll",
+      "bytes": 592184
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qsvg.dll",
+      "bytes": 39736
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qtga.dll",
+      "bytes": 38712
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qtiff.dll",
+      "bytes": 991544
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qwbmp.dll",
+      "bytes": 36664
+    },
+    {
+      "path": "onefile/PySide6/plugins/imageformats/qwebp.dll",
+      "bytes": 565048
+    },
+    {
+      "path": "onefile/PySide6/plugins/networkinformation/qnetworklistmanager.dll",
+      "bytes": 79160
+    },
+    {
+      "path": "onefile/PySide6/plugins/platforms/qdirect2d.dll",
+      "bytes": 1083704
+    },
+    {
+      "path": "onefile/PySide6/plugins/platforms/qminimal.dll",
+      "bytes": 62264
+    },
+    {
+      "path": "onefile/PySide6/plugins/platforms/qoffscreen.dll",
+      "bytes": 111416
+    },
+    {
+      "path": "onefile/PySide6/plugins/platforms/qwindows.dll",
+      "bytes": 1004344
+    },
+    {
+      "path": "onefile/PySide6/plugins/styles/qmodernwindowsstyle.dll",
+      "bytes": 240440
+    },
+    {
+      "path": "onefile/PySide6/plugins/tls/qcertonlybackend.dll",
+      "bytes": 103736
+    },
+    {
+      "path": "onefile/PySide6/plugins/tls/qopensslbackend.dll",
+      "bytes": 315192
+    },
+    {
+      "path": "onefile/PySide6/plugins/tls/qschannelbackend.dll",
+      "bytes": 244536
+    },
+    {
+      "path": "onefile/PySide6/pyside6.abi3.dll",
+      "bytes": 261944
+    },
+    {
+      "path": "onefile/PySide6/pyside6qml.abi3.dll",
+      "bytes": 105272
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQml/Models/modelsplugin.dll",
+      "bytes": 31032
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQml/WorkerScript/workerscriptplugin.dll",
+      "bytes": 31032
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQml/qmlplugin.dll",
+      "bytes": 31032
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQuick/Controls/Basic/impl/qtquickcontrols2basicstyleimplplugin.dll",
+      "bytes": 31032
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQuick/Controls/Basic/qtquickcontrols2basicstyleplugin.dll",
+      "bytes": 31544
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQuick/Controls/impl/qtquickcontrols2implplugin.dll",
+      "bytes": 31032
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQuick/Controls/qtquickcontrols2plugin.dll",
+      "bytes": 41272
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQuick/Layouts/qquicklayoutsplugin.dll",
+      "bytes": 31032
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQuick/Templates/qtquicktemplates2plugin.dll",
+      "bytes": 31544
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQuick/Window/quickwindowplugin.dll",
+      "bytes": 31544
+    },
+    {
+      "path": "onefile/PySide6/qml/QtQuick/qtquick2plugin.dll",
+      "bytes": 31032
+    },
+    {
+      "path": "onefile/VCRUNTIME140.dll",
+      "bytes": 178616
+    },
+    {
+      "path": "onefile/VCRUNTIME140_1.dll",
+      "bytes": 50112
+    },
+    {
+      "path": "onefile/_bz2.pyd",
+      "bytes": 88288
+    },
+    {
+      "path": "onefile/_cffi_backend.cp314-win_amd64.pyd",
+      "bytes": 181248
+    },
+    {
+      "path": "onefile/_ctypes.pyd",
+      "bytes": 142560
+    },
+    {
+      "path": "onefile/_decimal.pyd",
+      "bytes": 291552
+    },
+    {
+      "path": "onefile/_hashlib.pyd",
+      "bytes": 69344
+    },
+    {
+      "path": "onefile/_lzma.pyd",
+      "bytes": 160992
+    },
+    {
+      "path": "onefile/_multiprocessing.pyd",
+      "bytes": 38624
+    },
+    {
+      "path": "onefile/_queue.pyd",
+      "bytes": 36576
+    },
+    {
+      "path": "onefile/_socket.pyd",
+      "bytes": 87776
+    },
+    {
+      "path": "onefile/_ssl.pyd",
+      "bytes": 190688
+    },
+    {
+      "path": "onefile/_wmi.pyd",
+      "bytes": 40160
+    },
+    {
+      "path": "onefile/_zstd.pyd",
+      "bytes": 503520
+    },
+    {
+      "path": "onefile/api-ms-win-core-console-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-datetime-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-core-debug-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-errorhandling-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-fibers-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-fibers-l1-1-1.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-file-l1-1-0.dll",
+      "bytes": 27008
+    },
+    {
+      "path": "onefile/api-ms-win-core-file-l1-2-0.dll",
+      "bytes": 22888
+    },
+    {
+      "path": "onefile/api-ms-win-core-file-l2-1-0.dll",
+      "bytes": 22912
+    },
+    {
+      "path": "onefile/api-ms-win-core-handle-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-core-heap-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-interlocked-l1-1-0.dll",
+      "bytes": 22888
+    },
+    {
+      "path": "onefile/api-ms-win-core-kernel32-legacy-l1-1-1.dll",
+      "bytes": 22888
+    },
+    {
+      "path": "onefile/api-ms-win-core-libraryloader-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-localization-l1-2-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-memory-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-core-namedpipe-l1-1-0.dll",
+      "bytes": 22888
+    },
+    {
+      "path": "onefile/api-ms-win-core-processenvironment-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-processthreads-l1-1-0.dll",
+      "bytes": 22912
+    },
+    {
+      "path": "onefile/api-ms-win-core-processthreads-l1-1-1.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-profile-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-core-rtlsupport-l1-1-0.dll",
+      "bytes": 22888
+    },
+    {
+      "path": "onefile/api-ms-win-core-string-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-core-synch-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-core-synch-l1-2-0.dll",
+      "bytes": 22888
+    },
+    {
+      "path": "onefile/api-ms-win-core-sysinfo-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-core-sysinfo-l1-2-0.dll",
+      "bytes": 22912
+    },
+    {
+      "path": "onefile/api-ms-win-core-timezone-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-core-util-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-crt-conio-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-crt-convert-l1-1-0.dll",
+      "bytes": 26992
+    },
+    {
+      "path": "onefile/api-ms-win-crt-environment-l1-1-0.dll",
+      "bytes": 22912
+    },
+    {
+      "path": "onefile/api-ms-win-crt-filesystem-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-crt-heap-l1-1-0.dll",
+      "bytes": 22872
+    },
+    {
+      "path": "onefile/api-ms-win-crt-locale-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-crt-math-l1-1-0.dll",
+      "bytes": 31064
+    },
+    {
+      "path": "onefile/api-ms-win-crt-process-l1-1-0.dll",
+      "bytes": 22896
+    },
+    {
+      "path": "onefile/api-ms-win-crt-runtime-l1-1-0.dll",
+      "bytes": 26968
+    },
+    {
+      "path": "onefile/api-ms-win-crt-stdio-l1-1-0.dll",
+      "bytes": 26968
+    },
+    {
+      "path": "onefile/api-ms-win-crt-string-l1-1-0.dll",
+      "bytes": 26968
+    },
+    {
+      "path": "onefile/api-ms-win-crt-time-l1-1-0.dll",
+      "bytes": 22912
+    },
+    {
+      "path": "onefile/api-ms-win-crt-utility-l1-1-0.dll",
+      "bytes": 22912
+    },
+    {
+      "path": "onefile/charset_normalizer/cd.cp314-win_amd64.pyd",
+      "bytes": 121856
+    },
+    {
+      "path": "onefile/charset_normalizer/md.cp314-win_amd64.pyd",
+      "bytes": 216576
+    },
+    {
+      "path": "onefile/cryptography/hazmat/bindings/_rust.pyd",
+      "bytes": 9943040
+    },
+    {
+      "path": "onefile/libcrypto-3.dll",
+      "bytes": 6242552
+    },
+    {
+      "path": "onefile/libffi-8.dll",
+      "bytes": 39696
+    },
+    {
+      "path": "onefile/libssl-3.dll",
+      "bytes": 1329912
+    },
+    {
+      "path": "onefile/psutil/_psutil_windows.pyd",
+      "bytes": 70656
+    },
+    {
+      "path": "onefile/pyexpat.pyd",
+      "bytes": 222944
+    },
+    {
+      "path": "onefile/python3.dll",
+      "bytes": 73952
+    },
+    {
+      "path": "onefile/python314.dll",
+      "bytes": 6785760
+    },
+    {
+      "path": "onefile/select.pyd",
+      "bytes": 33504
+    },
+    {
+      "path": "onefile/shiboken6/MSVCP140.dll",
+      "bytes": 549176
+    },
+    {
+      "path": "onefile/shiboken6/MSVCP140_1.dll",
+      "bytes": 27448
+    },
+    {
+      "path": "onefile/shiboken6/Shiboken.pyd",
+      "bytes": 33080
+    },
+    {
+      "path": "onefile/shiboken6/VCRUNTIME140.dll",
+      "bytes": 116024
+    },
+    {
+      "path": "onefile/shiboken6/VCRUNTIME140_1.dll",
+      "bytes": 41272
+    },
+    {
+      "path": "onefile/shiboken6/shiboken6.abi3.dll",
+      "bytes": 401720
+    },
+    {
+      "path": "onefile/ucrtbase.dll",
+      "bytes": 1362264
+    },
+    {
+      "path": "onefile/unicodedata.pyd",
+      "bytes": 759008
+    }
+  ]
+}

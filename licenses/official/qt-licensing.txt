@@ -1,0 +1,197 @@
+
+
+  Qt Licensing | Qt 6.12
+
+                Back to Qt.io
+
+                Contact Us
+                Blog
+                Download Qt
+
+English
+
+                    Qt Academy
+
+                    Archives
+
+                    Snapshots
+
+                    Filter topics
+
+                    Topic not in active filterClear
+
+                            Search
+
+Qt 6.12
+
+Qt Licensing
+
+                    On this page
+
+Known Issues
+Third-Party Code Used in Qt
+
+Qt Licensing
+
+Qt is available under different licensing options designed to accommodate the needs of our various users:
+
+Qt licensed under commercial licenses is appropriate for development of proprietary/commercial software where you do not want to share any source code with third parties or otherwise cannot comply with the terms of the GNU LGPL version 3.
+
+Qt licensed under the GNU Lesser General Public License (LGPL) version 3 is appropriate for the development of Qt applications provided you can comply with the terms and conditions of the GNU LGPL version 3 (or GNU GPL version 3).
+
+Qt components licensed under the Qt Marketplace License Agreement are appropriate for the development of Qt applications commonly with Qt software components licensed under the commercial or GNU LGPL version 3 (or GNU GPL version 3) terms and conditions.
+
+Qt contains also third-party code that is licensed under specific open-source licenses from the original authors.
+
+Note: For open-source licensed Qt, some specific parts (modules) are not available under the GNU LGPL version 3, but under the GNU General Public License (GPL) instead.
+
+Modules available under GNU General Public License v3
+
+Qt Canvas Painter
+
+Qt CoAP
+
+Qt Graphs
+
+Qt GRPC
+
+Qt HTTP Server
+
+Qt Lottie Animation
+
+Qt MQTT
+
+Qt Network Authorization
+
+Qt Qml Compiler
+
+Qt Quick 3D
+
+Qt Quick 3D Physics
+
+Qt Quick Timeline
+
+Qt Virtual Keyboard
+
+Qt Wayland Compositor
+
+For commercial licensees, all modules are available under a single, commercial Qt license.
+
+Qt tools and utilities are available under commercial licenses from The Qt Company. Alternatively, they are available under the terms of the GNU General Public License (GPL) version 3, with Qt GPL exception 1.0.
+
+Qt documentation is available under commercial licenses from The Qt Company, and under the terms of the GNU Free Documentation License (FDL) version 1.3, as published by the Free Software Foundation.
+
+Qt examples are available under commercial licenses from The Qt Company, and under a BSD-3-clause license.
+
+Educational licenses are available for students and educators in qualified educational institutions or universities.
+
+See https://qt.io/licensing/ for an overview of Qt licensing.
+
+Purchasing and Sales Information
+
+To purchase a Qt license, visit https://www.qt.io/download/.
+
+For further information and assistance about Qt licensing, contact our sales; see https://www.qt.io/locations/ for contact details.
+
+Third-Party Code in Qt
+
+The following page documents the open-source licenses used in different parts of Qt:
+
+Third-Party Code Used in Qt
+
+Software Bill of Materials (SBOM)
+
+Starting from Qt 6.8, Software Bill of Materials (SBOM) documents of third-party components in Qt are available. Information such as copyrights, licenses, versions, source repositories, and other relevant information are declared in SPDX 2.3 format.
+
+Software Bill of Materials
+
+Export Controls
+
+Many jurisdictions impose export controls for various hardware and software products. In general, the mass-market Qt framework as well as the related tools provided by the Qt Group do not contain functionality that would cause them to be under tight regulations. The following page lists the relevant information about export controls.
+
+Export Control of Qt Framework and Tools
+
+Known Issues
+Third-Party Code Used in Qt
+
+© 2026 The Qt Company Ltd.
+   Documentation contributions included herein are the copyrights of
+   their respective owners.     The documentation provided herein is licensed under the terms of the    GNU Free Documentation    License version 1.3 as published by the Free Software Foundation.     Qt and respective logos are     trademarks of The Qt Company Ltd. in Finland and/or other countries
+   worldwide. All other trademarks are property of their respective owners. 
+
+                                                Contents
+
+Purchasing and Sales Information
+
+Third-Party Code in Qt
+
+Software Bill of Materials (SBOM)
+
+Export Controls
+
+                                                Next
+
+Third-Party Code Used in Qt
+
+                                                Previous
+
+Known Issues
+
+                        Contact Us
+
+Qt Group
+
+Our Story
+
+Brand
+
+News
+
+Careers
+
+Investors
+
+Qt Products
+
+Software Quality Products
+
+Licensing
+
+License Agreement
+
+Open Source
+
+Plans and pricing
+
+Download
+
+FAQ
+
+Learn Qt
+
+For Learners
+
+For Students and Teachers
+
+Qt Documentation
+
+Qt Forum
+
+Support & Services
+
+Professional Services
+
+Customer Success
+
+Support Services
+
+Partners
+
+Qt World
+
+© 2026 The Qt Company
+
+Feedback
+
+Qt Group includes The Qt Company Oy and its global subsidiaries and affiliates.
+
